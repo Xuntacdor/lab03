@@ -37,12 +37,9 @@ export function ListingForm({ editing, busy, onSubmit, onCancel }: Props) {
       return
     }
 
-    const priceValue = Number(price)
-    if (
-      !Number.isInteger(priceValue) ||
-      priceValue < 0 ||
-      price === ''
-    ) {
+    const priceText = price.trim()
+    const priceValue = Number(priceText)
+    if (priceText === '' || !Number.isInteger(priceValue) || priceValue < 0) {
       setLocalError('Price must be a whole number of 0 or more')
       return
     }
