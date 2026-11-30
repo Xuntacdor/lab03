@@ -1,0 +1,150 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import {
+  CATEGORIES,
+  STATUSES,
+  type Category,
+  type Listing,
+  type ListingInput,
+  type Status,
+} from '../types'
+
+type Props = {
+  editing: Listing | null
+  busy: boolean
+  onSubmit: (input: ListingInput) => Promise<void>
+  onCancel: () => void
+}
+
+export function ListingForm({ editing, busy, onSubmit, onCancel }: Props) {
+  const [title, setTitle] = useState(editing?.title ?? '')
+  const [description, setDescription] = useState(editing?.description ?? '')
+  const [price, setPrice] = useState(
+    editing ? String(editing.price) : '',
+  )
+  const [category, setCategory] = useState<Category>(
+    editing?.category ?? 'books',
+  )
+  const [status, setStatus] = useState<Status>(editing?.status ?? 'available')
+  const [localError, setLocalError] = useState<string | null>(null)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    const cleanTitle = title.trim()
+    if (!cleanTitle) {
+      setLocalError('Title is required')
+      return
+    }
+
+    const priceValue = Number(price)
+    if (
+      !Number.isInteger(priceValue) ||
+      priceValue < 0 ||
+      price === ''
+    ) {
+      setLocalError('Price must be a whole number of 0 or more')
+      return
+    }
+
+    setLocalError(null)
+    await onSubmit({
+      title: cleanTitle,
+      description: description.trim(),
+      price: priceValue,
+      category,
+      status,
+    })
+  }
+
+  return (
+    <form onSubmit={(event) => void handleSubmit(event)} className="form">
+      {localError && (
+        <p className="field-error" role="alert">
+          {localError}
+        </p>
+      )}
+
+      <label>
+        Title
+        <input
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          maxLength={100}
+          placeholder="e.g. IKEA desk lamp"
+          required
+        />
+      </label>
+
+      <label>
+        Description <span className="hint">(optional, 1000 chars)</span>
+        <textarea
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          maxLength={1000}
+          rows={4}
+          placeholder="Condition, pickup spot, anything a buyer should know"
+        />
+      </label>
+
+      <div className="form-row">
+        <label>
+          Price (VND)
+          <input
+            type="number"
+            min={0}
+            step={1000}
+            value={price}
+            onChange={(event) => setPrice(event.target.value)}
+            placeholder="50000"
+            required
+          />
+        </label>
+
+        <label>
+          Category
+          <select
+            value={category}
+            onChange={(event) => setCategory(event.target.value as Category)}
+          >
+            {CATEGORIES.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <label>
+        Status
+        <select
+          value={status}
+          onChange={(event) => setStatus(event.target.value as Status)}
+        >
+          {STATUSES.map((value) => (
+            <option key={value} value={value}>
+              {value}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <div className="form-actions">
+        <button type="submit" disabled={busy}>
+          {busy ? 'Saving…' : editing ? 'Save changes' : 'Post listing'}
+        </button>
+        {editing && (
+          <button
+            type="button"
+            className="secondary"
+            onClick={onCancel}
+            disabled={busy}
+          >
+            Cancel
+          </button>
+        )}
+      </div>
+    </form>
+  )
+}

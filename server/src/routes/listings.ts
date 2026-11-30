@@ -1,0 +1,144 @@
+import { Prisma } from '@prisma/client'
+import { Router } from 'express'
+import type { ZodError } from 'zod'
+import { asyncHandler } from '../lib/async-handler'
+import { prisma } from '../lib/prisma'
+import { createListingSchema, updateListingSchema } from '../schemas/listing'
+
+const router = Router()
+
+function firstIssue(error: ZodError): string {
+  return error.issues[0]?.message ?? 'Invalid request body'
+}
+
+function parseId(value: string | undefined): number | null {
+  if (!value) return null
+  const id = Number(value)
+  return Number.isInteger(id) && id > 0 ? id : null
+}
+
+function isNotFound(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === 'P2025'
+  )
+}
+
+// GET /api/listings?q=&category=&status=
+router.get(
+  '/',
+  asyncHandler(async (req, res) => {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : ''
+    const category =
+      typeof req.query.category === 'string' ? req.query.category : ''
+    const status = typeof req.query.status === 'string' ? req.query.status : ''
+
+    const where: Prisma.ListingWhereInput = {}
+    if (q) {
+      where.OR = [
+        { title: { contains: q } },
+        { description: { contains: q } },
+      ]
+    }
+    if (category) where.category = category
+    if (status) where.status = status
+
+    const listings = await prisma.listing.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+    })
+    res.json(listings)
+  }),
+)
+
+// GET /api/listings/:id
+router.get(
+  '/:id',
+  asyncHandler(async (req, res) => {
+    const id = parseId(req.params.id)
+    if (id === null) {
+      res.status(400).json({ error: 'Listing id must be a positive number' })
+      return
+    }
+
+    const listing = await prisma.listing.findUnique({ where: { id } })
+    if (!listing) {
+      res.status(404).json({ error: 'Listing not found' })
+      return
+    }
+
+    res.json(listing)
+  }),
+)
+
+// POST /api/listings
+router.post(
+  '/',
+  asyncHandler(async (req, res) => {
+    const parsed = createListingSchema.safeParse(req.body)
+    if (!parsed.success) {
+      res.status(400).json({ error: firstIssue(parsed.error) })
+      return
+    }
+
+    const listing = await prisma.listing.create({ data: parsed.data })
+    res.status(201).json(listing)
+  }),
+)
+
+// PUT /api/listings/:id
+router.put(
+  '/:id',
+  asyncHandler(async (req, res) => {
+    const id = parseId(req.params.id)
+    if (id === null) {
+      res.status(400).json({ error: 'Listing id must be a positive number' })
+      return
+    }
+
+    const parsed = updateListingSchema.safeParse(req.body)
+    if (!parsed.success) {
+      res.status(400).json({ error: firstIssue(parsed.error) })
+      return
+    }
+
+    try {
+      const listing = await prisma.listing.update({
+        where: { id },
+        data: parsed.data,
+      })
+      res.json(listing)
+    } catch (error) {
+      if (isNotFound(error)) {
+        res.status(404).json({ error: 'Listing not found' })
+        return
+      }
+      throw error
+    }
+  }),
+)
+
+// DELETE /api/listings/:id
+router.delete(
+  '/:id',
+  asyncHandler(async (req, res) => {
+    const id = parseId(req.params.id)
+    if (id === null) {
+      res.status(400).json({ error: 'Listing id must be a positive number' })
+      return
+    }
+
+    try {
+      await prisma.listing.delete({ where: { id } })
+      res.status(204).end()
+    } catch (error) {
+      if (isNotFound(error)) {
+        res.status(404).json({ error: 'Listing not found' })
+        return
+      }
+      throw error
+    }
+  }),
+)
+
+export default router

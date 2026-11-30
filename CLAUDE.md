@@ -1,0 +1,80 @@
+# CLAUDE.md
+
+> Claude Code reads this file automatically at the start of every session.
+> Keep it **short (< 150 lines), concrete and true**. Update it whenever you notice the agent doing something wrong.
+
+## Project
+
+Campus Cart – a small marketplace where dorm students post and browse second-hand items
+(textbooks, lamps, fans, furniture). Full spec: `docs/PRD.md`. Problem: `docs/problem-statement.md`.
+
+## Tech stack
+
+- Frontend: React 18 + Vite + TypeScript (`/client`)
+- Backend: Node.js + Express + TypeScript (`/server`)
+- Database: Prisma ORM with SQLite locally (`server/prisma/schema.prisma`)
+- Validation: zod on every request body (`server/src/schemas/`)
+- Tests: Vitest + Supertest for the API (`server/tests/`). Playwright is added in Session 4.
+
+## Commands
+
+Run from the repository root:
+
+```bash
+npm install             # install all workspaces
+npm run db:deploy       # apply committed Prisma migrations (creates server/prisma/dev.db)
+npm run dev             # client on 5173 + API on 3000
+npm test                # API tests (requires the database from db:deploy)
+npm run lint            # ESLint for client + server
+npm run build           # type-check and build both workspaces
+npm run db:studio       # Prisma Studio to inspect data
+```
+
+Schema changes (run from `server/` so Prisma finds `server/.env`):
+
+```bash
+cd server
+npx prisma migrate dev --name <short-change-name>
+```
+
+## Project structure
+
+- `client/src/pages/` – one component per screen (`MarketplacePage.tsx`)
+- `client/src/components/` – reusable UI (`ListingForm`, `ListingCard`)
+- `client/src/api.ts` – all `fetch` calls; never call `fetch` from components
+- `server/src/routes/` – one Express router per resource (`listings.ts`)
+- `server/src/schemas/` – zod schemas; the source of truth for validation
+- `server/src/lib/` – Prisma client and the async route wrapper
+- `server/prisma/` – schema and committed migrations
+- `docs/` – problem statement, PRD, reports
+
+## API contract
+
+- Base path: `/api`
+- `GET /api/listings` (optional `q`, `category`, `status`), `GET /api/listings/:id`
+- `POST /api/listings`, `PUT /api/listings/:id`, `DELETE /api/listings/:id`
+- Success: `200`/`201` with JSON; delete returns `204`
+- Validation error: `400` with `{ "error": "<message>" }`
+- Missing record: `404` with `{ "error": "Listing not found" }`
+- Categories: `books | electronics | furniture | clothing | other`
+- Statuses: `available | reserved | sold`
+
+## Conventions
+
+- TypeScript strict mode; no `any` unless explained in a comment.
+- Validate every request body with zod in the route, before touching Prisma.
+- Return errors as `{ "error": "<message>" }` with a correct HTTP status.
+- Keep route handlers thin: validation in `schemas/`, data access through `lib/prisma.ts`.
+- Name files in kebab-case; React components in PascalCase.
+- Price is a whole number of VND (`Int`), never a float.
+- Update `docs/PRD.md` when scope changes; do not invent features that are not in it.
+
+## Workflow rules for the agent
+
+- For any change bigger than one file: **propose a plan first** and wait for approval.
+- Only implement what is asked. List extra suggestions separately; do not add them unasked.
+- Write or update tests with every feature; run `npm test` before saying you are done.
+- Run `npm run lint` and `npm run build` before saying you are done.
+- Never commit directly to `main`; never run `git push --force`.
+- Never read, print or commit `.env` files or secrets. Use `.env.example`.
+- If something is unclear in the PRD, ask instead of guessing.
