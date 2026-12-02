@@ -72,10 +72,15 @@ Acceptance criteria:
 - **Given** a listing exists, **when** I click Delete and confirm, **then** the listing disappears from the list and `GET /api/listings/:id` returns 404.
 - **Given** the confirmation dialog is open, **when** I cancel it, **then** the listing is still in the list and unchanged.
 
-### US-06 (Should) – One photo per listing
+### US-06 (Must) – Add a photo by URL
 
-**As a** poster, **I want** to attach a photo, **so that** buyers can judge the item's condition.
-Deferred: free-tier storage and upload handling are not in the M1 scope.
+**As a** poster, **I want** to attach a photo link to my listing, **so that** buyers can judge the item's condition before contacting me.
+
+Acceptance criteria (Given / When / Then):
+- **Given** I paste a valid `http://` or `https://` image URL, **when** I save the listing, **then** the card shows the photo and the URL is still there after a reload.
+- **Given** I paste text that is not an `http(s)` URL, **when** I submit the form, **then** I see "Image URL must start with http:// or https://" and the listing is not saved.
+- **Given** I leave the image URL empty, **when** I save, **then** the listing is saved without a photo and the card renders normally.
+- **Given** a saved URL no longer loads, **when** the card renders, **then** the broken image is hidden and the listing text still shows.
 
 ### US-07 (Could) – Reserve messaging
 
@@ -85,7 +90,7 @@ Deferred: free-tier storage and upload handling are not in the M1 scope.
 
 | Entity | Key fields | Relations |
 |--------|-----------|-----------|
-| Listing | id, title, description, price (VND, integer), category, status, createdAt, updatedAt | none in v1 |
+| Listing | id, title, description, price (VND, integer), category, status, imageUrl (optional external URL), createdAt, updatedAt | none in v1 |
 | User (future) | id, email, passwordHash, name, createdAt | 1–n Listing |
 
 `category` is one of: books, electronics, furniture, clothing, other.
@@ -112,7 +117,7 @@ A paper sketch is acceptable for the demo; the layout must stack on a 375 px scr
 
 - Accounts, login, passwords and ownership checks (anyone can edit any listing in v1).
 - Payments, shipping, chat or messaging.
-- Image uploads and image hosting.
+- Uploading files or hosting images ourselves; a listing may link to an external image URL (US-06).
 - Admin moderation, reporting, ratings.
 - Email or push notifications.
 - Native mobile apps and internationalisation.
