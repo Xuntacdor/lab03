@@ -22,6 +22,21 @@ const statusSchema = z.enum(STATUSES, {
   }),
 })
 
+const imageUrlSchema = z
+  .string()
+  .trim()
+  .max(500, { message: 'Image URL must be 500 characters or fewer' })
+  .refine(
+    (value) => value === '' || /^https?:\/\//i.test(value),
+    { message: 'Image URL must start with http:// or https://' },
+  )
+  .refine(
+    (value) => value === '' || z.string().url().safeParse(value).success,
+    { message: 'Image URL must be a valid URL' },
+  )
+  .optional()
+  .default('')
+
 export const createListingSchema = z.object({
   title: z
     .string({ required_error: 'Title is required' })
@@ -40,6 +55,7 @@ export const createListingSchema = z.object({
     .max(1_000_000_000, { message: 'Price is too large' }),
   category: categorySchema,
   status: statusSchema.default('available'),
+  imageUrl: imageUrlSchema,
 })
 
 export const updateListingSchema = createListingSchema

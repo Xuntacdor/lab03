@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Listing } from '../types'
 
 const vnd = new Intl.NumberFormat('vi-VN', {
@@ -13,8 +14,22 @@ type Props = {
 }
 
 export function ListingCard({ listing, onEdit, onDelete }: Props) {
+  // Remember which URL failed so a new URL can try again without a remount.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const showImage = Boolean(listing.imageUrl) && listing.imageUrl !== failedUrl
+
   return (
     <article className="card">
+      {showImage && listing.imageUrl && (
+        <img
+          className="card-image"
+          src={listing.imageUrl}
+          alt=""
+          loading="lazy"
+          onError={() => setFailedUrl(listing.imageUrl)}
+        />
+      )}
+
       <div className="card-top">
         <span className="badge">{listing.category}</span>
         <span className={`status status-${listing.status}`}>

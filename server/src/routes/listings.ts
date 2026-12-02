@@ -81,7 +81,9 @@ router.post(
       return
     }
 
-    const listing = await prisma.listing.create({ data: parsed.data })
+    const listing = await prisma.listing.create({
+      data: { ...parsed.data, imageUrl: parsed.data.imageUrl || null },
+    })
     res.status(201).json(listing)
   }),
 )
@@ -103,9 +105,12 @@ router.put(
     }
 
     try {
+      const data: Prisma.ListingUpdateInput = { ...parsed.data }
+      if (data.imageUrl === '') data.imageUrl = null
+
       const listing = await prisma.listing.update({
         where: { id },
-        data: parsed.data,
+        data,
       })
       res.json(listing)
     } catch (error) {

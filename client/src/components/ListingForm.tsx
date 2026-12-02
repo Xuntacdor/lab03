@@ -26,6 +26,7 @@ export function ListingForm({ editing, busy, onSubmit, onCancel }: Props) {
     editing?.category ?? 'books',
   )
   const [status, setStatus] = useState<Status>(editing?.status ?? 'available')
+  const [imageUrl, setImageUrl] = useState(editing?.imageUrl ?? '')
   const [localError, setLocalError] = useState<string | null>(null)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -51,6 +52,7 @@ export function ListingForm({ editing, busy, onSubmit, onCancel }: Props) {
       price: priceValue,
       category,
       status,
+      imageUrl: imageUrl.trim(),
     })
   }
 
@@ -81,6 +83,18 @@ export function ListingForm({ editing, busy, onSubmit, onCancel }: Props) {
           maxLength={1000}
           rows={4}
           placeholder="Condition, pickup spot, anything a buyer should know"
+        />
+      </label>
+
+      <label>
+        Image URL <span className="hint">(optional, http:// or https://)</span>
+        <input
+          type="text"
+          inputMode="url"
+          value={imageUrl}
+          onChange={(event) => setImageUrl(event.target.value)}
+          maxLength={500}
+          placeholder="https://example.com/photo.jpg"
         />
       </label>
 

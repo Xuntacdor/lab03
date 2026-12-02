@@ -76,5 +76,7 @@ npx prisma migrate dev --name <short-change-name>
 - Write or update tests with every feature; run `npm test` before saying you are done.
 - Run `npm run lint` and `npm run build` before saying you are done.
 - Never commit directly to `main`; never run `git push --force`.
+- Never edit an applied Prisma migration. Add a new migration with a descriptive name and commit it with the schema change.
+- Optional form fields: an empty string means "not provided"; validate it on the server and store `NULL` in the database.
 - Never read, print or commit `.env` files or secrets. Use `.env.example`.
 - If something is unclear in the PRD, ask instead of guessing.

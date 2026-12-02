@@ -19,6 +19,7 @@ export type Listing = {
   price: number
   category: Category
   status: Status
+  imageUrl: string | null
   createdAt: string
   updatedAt: string
 }
@@ -29,4 +30,5 @@ export type ListingInput = {
   price: number
   category: Category
   status: Status
+  imageUrl: string
 }
