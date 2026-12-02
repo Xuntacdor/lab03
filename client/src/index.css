@@ -249,6 +249,14 @@ button.danger:hover:not(:disabled) {
   box-shadow: var(--shadow);
 }
 
+.card-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #eef1f4;
+}
+
 .card-top {
   display: flex;
   align-items: center;
