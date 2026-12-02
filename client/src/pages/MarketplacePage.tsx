@@ -4,14 +4,17 @@ import {
   deleteListing,
   listListings,
   updateListing,
+  type Sort,
 } from '../api'
 import { ListingCard } from '../components/ListingCard'
 import { ListingForm } from '../components/ListingForm'
 import {
   CATEGORIES,
+  STATUSES,
   type Category,
   type Listing,
   type ListingInput,
+  type Status,
 } from '../types'
 
 function messageOf(error: unknown): string {
@@ -24,20 +27,22 @@ export function MarketplacePage() {
   const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<Category | 'all'>('all')
+  const [status, setStatus] = useState<Status | 'all'>('all')
+  const [sort, setSort] = useState<Sort>('newest')
   const [editing, setEditing] = useState<Listing | null>(null)
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      setListings(await listListings())
+      setListings(await listListings({ status, sort }))
       setError(null)
     } catch (loadError) {
       setError(messageOf(loadError))
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [status, sort])
 
   useEffect(() => {
     void load()
@@ -148,6 +153,29 @@ export function MarketplacePage() {
                 </option>
               ))}
             </select>
+            <select
+              value={status}
+              onChange={(event) =>
+                setStatus(event.target.value as Status | 'all')
+              }
+              aria-label="Filter by status"
+            >
+              <option value="all">All statuses</option>
+              {STATUSES.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+            <select
+              value={sort}
+              onChange={(event) => setSort(event.target.value as Sort)}
+              aria-label="Sort listings"
+            >
+              <option value="newest">Newest first</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+            </select>
             <span className="count">
               {visible.length} {visible.length === 1 ? 'listing' : 'listings'}
             </span>
@@ -157,9 +185,9 @@ export function MarketplacePage() {
             <p className="state">Loading listings…</p>
           ) : visible.length === 0 ? (
             <p className="state">
-              {listings.length === 0
+              {listings.length === 0 && status === 'all'
                 ? 'No listings yet. Post the first item.'
-                : 'No listings match your search.'}
+                : 'No listings match your search or filters.'}
             </p>
           ) : (
             <div className="grid">

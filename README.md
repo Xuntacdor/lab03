@@ -100,7 +100,7 @@ extra configuration.
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | `/api/health` | health check |
-| GET | `/api/listings?q=&category=&status=` | list listings, newest first |
+| GET | `/api/listings?q=&category=&status=&sort=` | list listings; `sort` is `newest` (default), `price-asc` or `price-desc` |
 | GET | `/api/listings/:id` | one listing |
 | POST | `/api/listings` | create a listing |
 | PUT | `/api/listings/:id` | update some or all fields |
