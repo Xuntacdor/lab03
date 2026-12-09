@@ -435,6 +435,45 @@ button.danger:hover:not(:disabled) {
   overflow-wrap: anywhere;
 }
 
+.save-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: flex-start;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.save-button[aria-pressed='true'] {
+  border-color: #f3b6b0;
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.saved-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #fff;
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.saved-filter[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.saved-filter .count {
+  color: inherit;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

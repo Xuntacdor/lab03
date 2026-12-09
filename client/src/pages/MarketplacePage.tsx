@@ -8,6 +8,7 @@ import {
 } from '../api'
 import { ListingCard } from '../components/ListingCard'
 import { ListingForm } from '../components/ListingForm'
+import { readFavoriteIds, writeFavoriteIds } from '../lib/favorites'
 import {
   CATEGORIES,
   STATUSES,
@@ -31,6 +32,12 @@ export function MarketplacePage() {
   const [sort, setSort] = useState<Sort>('newest')
   const [editing, setEditing] = useState<Listing | null>(null)
   const [busy, setBusy] = useState(false)
+  const [favoriteIds, setFavoriteIds] = useState<number[]>(() =>
+    readFavoriteIds(),
+  )
+  const [savedOnly, setSavedOnly] = useState(false)
+
+  const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -57,9 +64,23 @@ export function MarketplacePage() {
         listing.description.toLowerCase().includes(text)
       const matchesCategory =
         category === 'all' || listing.category === category
-      return matchesText && matchesCategory
+      const matchesSaved = !savedOnly || favoriteSet.has(listing.id)
+      return matchesText && matchesCategory && matchesSaved
     })
-  }, [listings, query, category])
+  }, [listings, query, category, savedOnly, favoriteSet])
+
+  function setFavorites(next: number[]) {
+    writeFavoriteIds(next)
+    setFavoriteIds(next)
+  }
+
+  function toggleSave(id: number) {
+    setFavorites(
+      favoriteIds.includes(id)
+        ? favoriteIds.filter((value) => value !== id)
+        : [...favoriteIds, id],
+    )
+  }
 
   async function handleSubmit(input: ListingInput) {
     setBusy(true)
@@ -84,6 +105,9 @@ export function MarketplacePage() {
     try {
       await deleteListing(listing.id)
       if (editing?.id === listing.id) setEditing(null)
+      if (favoriteSet.has(listing.id)) {
+        setFavorites(favoriteIds.filter((id) => id !== listing.id))
+      }
       await load()
     } catch (deleteError) {
       setError(messageOf(deleteError))
@@ -176,6 +200,17 @@ export function MarketplacePage() {
               <option value="price-asc">Price: low to high</option>
               <option value="price-desc">Price: high to low</option>
             </select>
+            <button
+              type="button"
+              className="saved-filter"
+              aria-pressed={savedOnly}
+              onClick={() => setSavedOnly((value) => !value)}
+            >
+              Saved only
+              <span className="count" aria-hidden="true">
+                {favoriteIds.length}
+              </span>
+            </button>
             <span className="count">
               {visible.length} {visible.length === 1 ? 'listing' : 'listings'}
             </span>
@@ -185,9 +220,11 @@ export function MarketplacePage() {
             <p className="state">Loading listings…</p>
           ) : visible.length === 0 ? (
             <p className="state">
-              {listings.length === 0 && status === 'all'
-                ? 'No listings yet. Post the first item.'
-                : 'No listings match your search or filters.'}
+              {savedOnly
+                ? 'No saved listings yet.'
+                : listings.length === 0 && status === 'all'
+                  ? 'No listings yet. Post the first item.'
+                  : 'No listings match your search or filters.'}
             </p>
           ) : (
             <div className="grid">
@@ -195,6 +232,8 @@ export function MarketplacePage() {
                 <ListingCard
                   key={listing.id}
                   listing={listing}
+                  saved={favoriteSet.has(listing.id)}
+                  onToggleSave={() => toggleSave(listing.id)}
                   onEdit={() => {
                     setEditing(listing)
                     window.scrollTo({ top: 0, behavior: 'smooth' })
