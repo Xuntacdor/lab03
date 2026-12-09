@@ -141,13 +141,12 @@ To reset local data, delete `server/prisma/dev.db` and run `npm run db:deploy` a
 | `Port 3000 already in use` | Stop the other process, or set `PORT` in `server/.env` |
 | `Port 5173 already in use` | Vite offers the next port; use the URL it prints |
 | Prisma client errors after a schema change | `cd server && npx prisma generate` |
-| Tests fail because a table is missing | Run `npm run db:deploy` first |
+| Tests fail because a table is missing | Run `npm run db:deploy` first; `npm test` resets `test.db` itself |
 | Friend cannot run the app | Follow this README word for word and fix the step that fails |
 
 ## Notes for the team
 
 - `server/.env` is gitignored; only `.env.example` is committed.
-- The API tests use the local `dev.db` and clean up the row they create. Session 4 adds a
-  separate test database and Playwright E2E.
-- Accounts, image uploads and ownership checks are explicitly out of scope for M1
-  (see `docs/PRD.md` §7).
+- The API tests run against a throwaway `server/prisma/test.db` that is reset before every
+  run, so they never touch `dev.db`. Playwright E2E starts both dev servers automatically.
+- Accounts, file uploads and ownership checks are still out of scope (see `docs/PRD.md` §7).
