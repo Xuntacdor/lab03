@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: campus-cart-api
+    runtime: node
+    plan: free
+    buildCommand: >-
+      npm ci --include=dev &&
+      npx prisma generate --schema server/prisma/schema.prisma &&
+      npm run build -w server &&
+      npx prisma migrate deploy --schema server/prisma/schema.prisma
+    startCommand: npm run start -w server
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      # Set these in the Render dashboard (sync: false = prompt, never commit).
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
