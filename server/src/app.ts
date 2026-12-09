@@ -1,9 +1,13 @@
+import { randomUUID } from 'node:crypto'
 import cors from 'cors'
 import express from 'express'
 import rateLimit from 'express-rate-limit'
 import helmet from 'helmet'
+import pinoHttp from 'pino-http'
 import type { NextFunction, Request, Response } from 'express'
 import { config } from './config'
+import { logger } from './lib/logger'
+import { prisma } from './lib/prisma'
 import listingsRouter from './routes/listings'
 
 export const app = express()
@@ -15,6 +19,25 @@ app.disable('x-powered-by')
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
+  }),
+)
+
+// Structured access log: one JSON line per request with method, path, status,
+// response time and a request id. The id is echoed back in the x-request-id header.
+app.use(
+  pinoHttp({
+    logger,
+    genReqId(req, res) {
+      const header = req.headers['x-request-id']
+      const id = typeof header === 'string' && header ? header : randomUUID()
+      res.setHeader('x-request-id', id)
+      return id
+    },
+    customLogLevel(_req, res, err) {
+      if (err || res.statusCode >= 500) return 'error'
+      if (res.statusCode >= 400) return 'warn'
+      return 'info'
+    },
   }),
 )
 
@@ -48,8 +71,20 @@ app.use(
 // Cap the request body size so a single request cannot exhaust memory.
 app.use(express.json({ limit: '100kb' }))
 
+// Liveness: cheap, does not touch the database.
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' })
+})
+
+// Readiness: confirms the API can reach the database.
+app.get('/health', async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`
+    res.json({ status: 'ok', db: 'ok' })
+  } catch (error) {
+    logger.error({ err: error }, 'health check: database unreachable')
+    res.status(503).json({ status: 'error', db: 'down' })
+  }
 })
 
 app.use('/api/listings', listingsRouter)
@@ -74,18 +109,21 @@ function bodyParserStatus(error: unknown): number | null {
 
 // Central error handler. Never leak stack traces to clients.
 app.use(
-  (error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  (error: unknown, req: Request, res: Response, _next: NextFunction) => {
+    const requestId = (req as Request & { id?: string }).id
+
     const status = bodyParserStatus(error)
     if (status === 413) {
-      res.status(413).json({ error: 'Request body is too large' })
+      res.status(413).json({ error: 'Request body is too large', requestId })
       return
     }
     if (status === 400) {
-      res.status(400).json({ error: 'Request body is not valid JSON' })
+      res.status(400).json({ error: 'Request body is not valid JSON', requestId })
       return
     }
 
-    console.error(error)
-    res.status(500).json({ error: 'Internal server error' })
+    // Log the full error (with stack) on the server only.
+    logger.error({ err: error, requestId }, 'unhandled request error')
+    res.status(500).json({ error: 'Internal error', requestId })
   },
 )

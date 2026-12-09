@@ -12,7 +12,7 @@ Campus Cart – a small marketplace where dorm students post and browse second-h
 
 - Frontend: React 18 + Vite + TypeScript (`/client`)
 - Backend: Node.js + Express + TypeScript (`/server`)
-- Database: Prisma ORM with SQLite locally (`server/prisma/schema.prisma`)
+- Database: Prisma ORM with PostgreSQL (Supabase in production, docker locally) (`server/prisma/schema.prisma`)
 - Validation: zod on every request body (`server/src/schemas/`)
 - Tests: Vitest + Supertest for the API (`server/tests/`), Vitest + Testing Library for the client (`client/src/**/*.test.tsx`), Playwright for E2E (`/e2e`).
 
@@ -21,10 +21,11 @@ Campus Cart – a small marketplace where dorm students post and browse second-h
 Run from the repository root:
 
 ```bash
+docker compose up -d db # start local PostgreSQL on localhost:5433
 npm install             # install all workspaces
-npm run db:deploy       # apply committed Prisma migrations (creates server/prisma/dev.db)
+npm run db:deploy       # apply committed Prisma migrations + generate client
 npm run dev             # client on 5173 + API on 3000
-npm test                # server API tests (isolated test.db) + client component tests
+npm test                # server API tests (isolated `test` schema) + client component tests
 npm run test:e2e        # Playwright E2E; starts both dev servers automatically
 npm run lint            # ESLint for client + server
 npm run build           # type-check and build both workspaces
@@ -47,7 +48,7 @@ npx prisma migrate dev --name <short-change-name>
 - `server/src/schemas/` – zod schemas; the source of truth for validation
 - `server/src/lib/` – Prisma client and the async route wrapper
 - `server/prisma/` – schema and committed migrations
-- `server/tests/` – Supertest API tests; they use the throwaway `test.db`
+- `server/tests/` – Supertest API tests; they use the throwaway `test` schema
 - `e2e/` – Playwright tests for the main user flows
 - `docs/` – problem statement, PRD, reports
 
