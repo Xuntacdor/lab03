@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Campus Cart – Option A (card grid)</title>
+    <style>
+      :root {
+        --teal: #0f766e;
+        --teal-dark: #115e59;
+        --amber: #f59e0b;
+        --ink: #0f172a;
+        --muted: #64748b;
+        --line: #e2e8f0;
+        --bg: #f8fafc;
+        --panel: #ffffff;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        line-height: 1.45;
+      }
+      a { color: inherit; text-decoration: none; }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.85rem 2rem;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+        position: sticky;
+        top: 0;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-weight: 800;
+        font-size: 1.05rem;
+      }
+      .brand .dot {
+        display: grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 10px;
+        background: var(--teal);
+        color: #fff;
+        font-weight: 800;
+      }
+      .topbar nav { display: flex; align-items: center; gap: 1.25rem; font-size: 0.9rem; }
+      .topbar nav a { color: var(--muted); }
+      .topbar nav a.active { color: var(--ink); font-weight: 700; }
+      .cta {
+        padding: 0.5rem 0.9rem;
+        border-radius: 999px;
+        background: var(--teal);
+        color: #fff !important;
+        font-weight: 700;
+      }
+      .hero {
+        padding: 2.75rem 2rem 2.25rem;
+        background:
+          radial-gradient(900px 320px at 15% -10%, #ccfbf1 0%, transparent 60%),
+          linear-gradient(180deg, #f0fdfa 0%, var(--bg) 100%);
+        border-bottom: 1px solid var(--line);
+      }
+      .hero .inner { max-width: 1060px; margin: 0 auto; }
+      .eyebrow {
+        margin: 0 0 0.5rem;
+        color: var(--teal);
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .hero h1 {
+        margin: 0;
+        font-size: 2.6rem;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+      .hero .sub { margin: 0.6rem 0 1.4rem; color: var(--muted); max-width: 46ch; }
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        max-width: 640px;
+        padding: 0.4rem 0.4rem 0.4rem 1rem;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        box-shadow: 0 10px 30px rgb(15 23 42 / 8%);
+      }
+      .search input {
+        flex: 1;
+        border: 0;
+        outline: 0;
+        font: inherit;
+        background: transparent;
+      }
+      .search button {
+        padding: 0.55rem 1.1rem;
+        border: 0;
+        border-radius: 999px;
+        background: var(--teal);
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+      }
+      .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+      .chip {
+        padding: 0.35rem 0.8rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--panel);
+        color: var(--muted);
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+      .chip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 2rem; }
+      .results-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+      }
+      .results-head h2 { margin: 0; font-size: 1.3rem; }
+      .results-head span { color: var(--muted); font-size: 0.85rem; }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 1.1rem;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+      }
+      .thumb {
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 4 / 3;
+        font-size: 3rem;
+        background: linear-gradient(135deg, #e0f2fe, #f0fdfa);
+      }
+      .thumb.warm { background: linear-gradient(135deg, #fef3c7, #fff7ed); }
+      .thumb.rose { background: linear-gradient(135deg, #ffe4e6, #fff1f2); }
+      .thumb.green { background: linear-gradient(135deg, #dcfce7, #f0fdf4); }
+      .save {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+        width: 2.1rem;
+        height: 2.1rem;
+        border: 0;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 85%);
+        color: #b91c1c;
+        font-size: 1.05rem;
+        display: grid;
+        place-items: center;
+      }
+      .badge {
+        position: absolute;
+        left: 0.6rem;
+        bottom: 0.6rem;
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        background: rgb(15 23 42 / 78%);
+        color: #fff;
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .card-body { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.9rem 1rem 1rem; }
+      .card-body h3 { margin: 0; font-size: 1rem; line-height: 1.3; }
+      .price { margin: 0; color: var(--teal); font-size: 1.15rem; font-weight: 800; }
+      .desc {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.82rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .seller {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        margin-top: 0.35rem;
+        padding-top: 0.6rem;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+      .avatar {
+        display: grid;
+        place-items: center;
+        width: 1.7rem;
+        height: 1.7rem;
+        border-radius: 999px;
+        background: #ccfbf1;
+        color: var(--teal-dark);
+        font-weight: 800;
+        font-size: 0.78rem;
+      }
+      .status { margin-left: auto; color: #a15c00; font-weight: 700; }
+      .status.new { color: var(--teal); }
+      footer { padding: 2rem; text-align: center; color: var(--muted); font-size: 0.8rem; }
+      @media (max-width: 640px) {
+        .topbar { padding: 0.75rem 1rem; }
+        .topbar nav a:not(.cta) { display: none; }
+        .hero { padding: 1.75rem 1rem; }
+        .hero h1 { font-size: 1.8rem; }
+        .wrap { padding: 1.25rem 1rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#"><span class="dot">C</span> Campus Cart</a>
+      <nav>
+        <a class="active" href="#">Mua bán</a>
+        <a href="#">Đã lưu (3)</a>
+        <a href="#">Tin của tôi</a>
+        <a class="cta" href="#">Đăng tin</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="inner">
+        <p class="eyebrow">Chợ đồ cũ cho sinh viên</p>
+        <h1>Đồ cũ tốt,<br />giá sinh viên.</h1>
+        <p class="sub">
+          Sách, đèn, quạt và nội thất từ các bạn cùng khu ký túc xá. Gặp trực tiếp,
+          trả tiền mặt, không phí ship.
+        </p>
+        <div class="search">
+          <span aria-hidden="true">🔍</span>
+          <input value="" placeholder="Tìm sách Giải tích, đèn bàn, quạt mini…" />
+          <button>Tìm</button>
+        </div>
+        <div class="chips">
+          <span class="chip on">Tất cả</span>
+          <span class="chip">Sách</span>
+          <span class="chip">Điện tử</span>
+          <span class="chip">Nội thất</span>
+          <span class="chip">Quần áo</span>
+          <span class="chip">Khác</span>
+        </div>
+      </div>
+    </section>
+
+    <main class="wrap">
+      <div class="results-head">
+        <h2>Mới đăng</h2>
+        <span>6 tin · sắp xếp: mới nhất</span>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="thumb">📚<button class="save" aria-label="Lưu">♥</button><span class="badge">Sách</span></div>
+          <div class="card-body">
+            <h3>Sách Giải tích 1 – bản tiếng Việt</h3>
+            <p class="price">120.000 ₫</p>
+            <p class="desc">Sách còn mới, chỉ ghi chú vài trang đầu. Tặng kèm đề cương ôn thi.</p>
+            <div class="seller"><span class="avatar">M</span> Minh · KTX B4 <span class="status new">Còn hàng</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb warm">💡<button class="save" aria-label="Lưu">♡</button><span class="badge">Nội thất</span></div>
+          <div class="card-body">
+            <h3>Đèn bàn IKEA có kẹp</h3>
+            <p class="price">150.000 ₫</p>
+            <p class="desc">Ánh sáng vàng ấm, kẹp bàn chắc chắn. Bóng đèn mới thay tháng trước.</p>
+            <div class="seller"><span class="avatar">L</span> Linh · KTX A2 <span class="status new">Còn hàng</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb green">🪭<button class="save" aria-label="Lưu">♡</button><span class="badge">Điện tử</span></div>
+          <div class="card-body">
+            <h3>Quạt mini để bàn 3 tốc độ</h3>
+            <p class="price">80.000 ₫</p>
+            <p class="desc">Chạy êm, pin trụ được khoảng 6 tiếng. Mua cho mùa hè năm ngoái.</p>
+            <div class="seller"><span class="avatar">H</span> Huy · KTX C1 <span class="status">Đã giữ</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb rose">🧥<button class="save" aria-label="Lưu">♥</button><span class="badge">Quần áo</span></div>
+          <div class="card-body">
+            <h3>Áo khoác gió size M</h3>
+            <p class="price">90.000 ₫</p>
+            <p class="desc">Mặc 2 lần, màu xanh navy, có mũ. Phù hợp đi học mùa mưa.</p>
+            <div class="seller"><span class="avatar">T</span> Trang · KTX B1 <span class="status new">Còn hàng</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb warm">🧺<button class="save" aria-label="Lưu">♡</button><span class="badge">Nội thất</span></div>
+          <div class="card-body">
+            <h3>Kệ sách gỗ 3 tầng</h3>
+            <p class="price">250.000 ₫</p>
+            <p class="desc">Cao 90 cm, vừa gầm giường KTX. Tháo lắp được, còn đủ ốc.</p>
+            <div class="seller"><span class="avatar">D</span> Dũng · KTX A1 <span class="status">Đã bán</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb">🎧<button class="save" aria-label="Lưu">♡</button><span class="badge">Điện tử</span></div>
+          <div class="card-body">
+            <h3>Tai nghe chụp tai Bluetooth</h3>
+            <p class="price">200.000 ₫</p>
+            <p class="desc">Kết nối ổn, cushion hơi bong một chút. Tặng kèm cáp sạc.</p>
+            <div class="seller"><span class="avatar">P</span> Phúc · KTX C2 <span class="status new">Còn hàng</span></div>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <footer>Campus Cart · đồ cũ cho sinh viên · TP. Hồ Chí Minh</footer>
+  </body>
+</html>
