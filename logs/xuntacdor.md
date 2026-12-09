@@ -40,3 +40,22 @@
 - **What was wrong / what I changed:** the E2E `getByText('Linh')` matched both the seller name and `linh@example.com`, so I made it exact. I also found a weak existing assertion, `expect(created.body.id).toEqual(expect.any(Number))` — it passes for `NaN`, `Infinity` or a negative id — and replaced it with an integer + positive check plus a `toMatchObject` on the persisted fields.
 - **What I learned:** a test that only checks a type can hide a broken id; assert the actual contract (positive integer, persisted fields).
 
+## 2026-12-09 – Lab 5: automations and US-10 (saved listings)
+
+### Automations (`chore/automations`)
+- **Goal:** stop repeating the test/fix loop and the manual pre-PR review, and give the agent a browser.
+- **Key prompt(s):** "Turn our repeated workflows into project-scope automations. Keep the tester from editing tests and keep the reviewer read-only. Write docs/automations.md with safety notes."
+- **What the agent did:** added `.claude/commands/test-and-fix.md`, `.claude/agents/code-reviewer.md` (Read/Grep/Glob/Bash only), `.mcp.json` for the official Playwright MCP, and `docs/automations.md`; linked them from `CLAUDE.md`.
+- **What I checked:** read every file; confirmed the command names the repo rules (`test.db`, `NULL`, never edit tests or applied migrations); confirmed the reviewer has no edit tool; checked `.mcp.json` points at the official package and `localhost` only.
+- **What was wrong / what I changed:** the first draft of the command told the agent to "fix the tests if they are wrong". I removed that and made it stop and explain instead, because that is exactly how a green suite can hide a bug.
+- **What I learned:** an automation is only useful if it encodes the team's rules and its limits, not just a prompt.
+
+### US-10 – Saved listings and a Saved filter (built with the automations)
+- **Goal:** let a visitor shortlist listings in the browser and filter to that shortlist, with no account.
+- **Key prompt(s):** "Run `/test-and-fix` after each step. Then use the code-reviewer subagent on the branch and apply the HIGH findings before I merge."
+- **What the agent did:** wrote failing tests first, then added `lib/favorites.ts` (localStorage read/write with validation), a Save/Saved button with `aria-pressed`, the "Saved only" filter and an empty state; cleaning up saved ids when a listing is deleted.
+- **What I checked:** red commit `4a7a382` failed on the missing module and the missing Save button; after implementation `npm test` (20 server + 15 client), `npm run test:e2e` (3 passed), `npm run lint`, `npm run build`; manually saved, reloaded, filtered, unsaved, and pasted invalid JSON into localStorage.
+- **What was wrong / what I changed:** the first version kept ids of deleted listings, so the Saved counter could be larger than the list. I remove the id inside `handleDelete`. The reviewer-style pass also caught that storage writes should be best-effort and deduplicated, so `writeFavoriteIds` wraps `setItem` in try/catch and stores a `Set`.
+- **What I learned:** browser-only state needs the same validation as server input — `JSON.parse` on user-editable storage is untrusted input.
+
+

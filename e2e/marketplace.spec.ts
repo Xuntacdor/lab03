@@ -66,3 +66,48 @@ test('a visitor opens a listing and sees the seller contact', async ({
     page.getByRole('article').filter({ hasText: title }),
   ).toHaveCount(0)
 })
+
+test('a visitor saves a listing and filters to saved items', async ({
+  page,
+}) => {
+  const title = `E2E saved mug ${Date.now()}`
+
+  await page.goto('/')
+
+  await page.getByLabel('Title', { exact: true }).fill(title)
+  await page.getByLabel('Price (VND)', { exact: true }).fill('30000')
+  await page.getByLabel('Category', { exact: true }).selectOption('other')
+  await page.getByRole('button', { name: 'Post listing' }).click()
+
+  const card = page.getByRole('article').filter({ hasText: title })
+  await card.getByRole('button', { name: 'Save' }).click()
+  await expect(card.getByRole('button', { name: 'Saved' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+
+  await page.getByRole('button', { name: 'Saved only' }).click()
+  await expect(page.getByRole('article')).toHaveCount(1)
+  await expect(card).toBeVisible()
+
+  await page.reload()
+  await expect(card.getByRole('button', { name: 'Saved' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Saved only' }).click()
+  await card.getByRole('button', { name: 'Saved' }).click()
+  await expect(page.getByText('No saved listings yet.')).toBeVisible()
+  await expect(
+    page.getByRole('article').filter({ hasText: title }),
+  ).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Saved only' }).click()
+  page.on('dialog', (dialog) => void dialog.accept())
+  await page
+    .getByRole('article')
+    .filter({ hasText: title })
+    .getByRole('button', { name: 'Delete' })
+    .click()
+  await expect(
+    page.getByRole('article').filter({ hasText: title }),
+  ).toHaveCount(0)
+})

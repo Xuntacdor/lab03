@@ -114,6 +114,21 @@ API behaviour:
 - `GET /api/listings/:id` returns the full listing, `404` for an unknown id and `400` for a non-numeric id.
 - `sellerName` (80 chars) and `contact` (120 chars, email or phone) are optional; an empty field is stored as `NULL`.
 
+### US-10 (Must) – Save listings for later
+
+**As a** visitor, **I want** to mark listings I like and filter to only those,
+**so that** I can compare a shortlist and come back to it without searching again.
+
+Acceptance criteria (Given / When / Then):
+- **Given** any listing card, **when** I press "Save", **then** the button changes to "Saved" and the choice survives a page reload in the same browser.
+- **Given** one or more saved listings, **when** I turn on "Saved only", **then** only saved listings are shown and the counter matches what is visible.
+- **Given** "Saved only" is on, **when** I press "Saved" on one of the cards, **then** that listing disappears from the list.
+- **Given** no saved listings, **when** I turn on "Saved only", **then** I see "No saved listings yet." instead of a blank grid.
+- **Given** the browser storage contains invalid data, **when** the app loads, **then** it starts with no saved listings and does not crash.
+
+Saved ids live in `localStorage` under `campus-cart:favorites`; there is no account or
+server sync in this increment.
+
 ## 4. Data model (first version)
 
 | Entity | Key fields | Relations |
@@ -126,7 +141,7 @@ API behaviour:
 
 ## 5. Main screens / flow
 
-1. **Home** – header, search box, category and status filters, sort control, create/edit form, listing grid.
+1. **Home** – header, search box, category and status filters, sort control, "Saved only" filter, create/edit form, listing grid.
 2. **Detail** – open one listing from its title: photo, full description, price, category, status, seller name and contact link.
 2. **Create** – fill the left-hand form, submit, the new card appears at the top.
 3. **Edit** – click Edit on a card, the form is prefilled, save or cancel.

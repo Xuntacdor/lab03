@@ -4,11 +4,19 @@ import type { Listing } from '../types'
 
 type Props = {
   listing: Listing
+  saved: boolean
+  onToggleSave: () => void
   onEdit: () => void
   onDelete: () => void
 }
 
-export function ListingCard({ listing, onEdit, onDelete }: Props) {
+export function ListingCard({
+  listing,
+  saved,
+  onToggleSave,
+  onEdit,
+  onDelete,
+}: Props) {
   // Remember which URL failed so a new URL can try again without a remount.
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
   const showImage = Boolean(listing.imageUrl) && listing.imageUrl !== failedUrl
@@ -31,6 +39,16 @@ export function ListingCard({ listing, onEdit, onDelete }: Props) {
           {listing.status}
         </span>
       </div>
+
+      <button
+        type="button"
+        className="save-button"
+        aria-pressed={saved}
+        onClick={onToggleSave}
+      >
+        <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
+        {saved ? 'Saved' : 'Save'}
+      </button>
 
       <h3>
         <a className="card-title-link" href={`/listings/${listing.id}`}>
