@@ -8,6 +8,8 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/dist/**',
       '**/coverage/**',
+      'playwright-report/**',
+      'test-results/**',
       'server/prisma/migrations/**',
     ],
   },
@@ -21,6 +23,12 @@ export default tseslint.config(
   },
   {
     files: ['server/**/*.ts'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
+  {
+    files: ['e2e/**/*.ts', 'playwright.config.ts'],
     languageOptions: {
       globals: globals.node,
     },

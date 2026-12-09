@@ -67,7 +67,9 @@ extra configuration.
 | `npm run dev` | Start API (3000) and client (5173) together |
 | `npm run dev:server` | Start only the API with hot reload |
 | `npm run dev:client` | Start only the Vite client |
-| `npm test` | Run API tests (run `db:deploy` first) |
+| `npm test` | Server API tests (isolated `test.db`) + client component tests |
+| `npm run test:e2e` | Playwright E2E; starts API and client automatically |
+| `npm run test:e2e:ui` | Playwright UI mode |
 | `npm run lint` | ESLint for both workspaces |
 | `npm run build` | Type-check and build server + client |
 | `npm run db:deploy` | Apply migrations to `server/prisma/dev.db` |
@@ -83,6 +85,7 @@ extra configuration.
 │       ├── components/      ListingForm, ListingCard
 │       ├── api.ts           fetch wrapper for /api
 │       └── types.ts
+├── e2e/                     Playwright tests
 ├── server/                  Express API
 │   ├── prisma/              schema + migrations
 │   ├── src/

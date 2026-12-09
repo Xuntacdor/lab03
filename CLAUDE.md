@@ -14,7 +14,7 @@ Campus Cart – a small marketplace where dorm students post and browse second-h
 - Backend: Node.js + Express + TypeScript (`/server`)
 - Database: Prisma ORM with SQLite locally (`server/prisma/schema.prisma`)
 - Validation: zod on every request body (`server/src/schemas/`)
-- Tests: Vitest + Supertest for the API (`server/tests/`). Playwright is added in Session 4.
+- Tests: Vitest + Supertest for the API (`server/tests/`), Vitest + Testing Library for the client (`client/src/**/*.test.tsx`), Playwright for E2E (`/e2e`).
 
 ## Commands
 
@@ -24,7 +24,8 @@ Run from the repository root:
 npm install             # install all workspaces
 npm run db:deploy       # apply committed Prisma migrations (creates server/prisma/dev.db)
 npm run dev             # client on 5173 + API on 3000
-npm test                # API tests (requires the database from db:deploy)
+npm test                # server API tests (isolated test.db) + client component tests
+npm run test:e2e        # Playwright E2E; starts both dev servers automatically
 npm run lint            # ESLint for client + server
 npm run build           # type-check and build both workspaces
 npm run db:studio       # Prisma Studio to inspect data
@@ -46,6 +47,8 @@ npx prisma migrate dev --name <short-change-name>
 - `server/src/schemas/` – zod schemas; the source of truth for validation
 - `server/src/lib/` – Prisma client and the async route wrapper
 - `server/prisma/` – schema and committed migrations
+- `server/tests/` – Supertest API tests; they use the throwaway `test.db`
+- `e2e/` – Playwright tests for the main user flows
 - `docs/` – problem statement, PRD, reports
 
 ## API contract
@@ -74,6 +77,8 @@ npx prisma migrate dev --name <short-change-name>
 - For any change bigger than one file: **propose a plan first** and wait for approval.
 - Only implement what is asked. List extra suggestions separately; do not add them unasked.
 - Write or update tests with every feature; run `npm test` before saying you are done.
+- Never change a test to make it pass without asking. If a test looks wrong, stop and explain why.
+- Fill in the tests first (red), then implement (green). Do not edit tests that were written for you.
 - Run `npm run lint` and `npm run build` before saying you are done.
 - Never commit directly to `main`; never run `git push --force`.
 - Never edit an applied Prisma migration. Add a new migration with a descriptive name and commit it with the schema change.
