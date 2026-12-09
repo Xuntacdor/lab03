@@ -27,6 +27,8 @@ export function ListingForm({ editing, busy, onSubmit, onCancel }: Props) {
   )
   const [status, setStatus] = useState<Status>(editing?.status ?? 'available')
   const [imageUrl, setImageUrl] = useState(editing?.imageUrl ?? '')
+  const [sellerName, setSellerName] = useState(editing?.sellerName ?? '')
+  const [contact, setContact] = useState(editing?.contact ?? '')
   const [localError, setLocalError] = useState<string | null>(null)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -53,6 +55,8 @@ export function ListingForm({ editing, busy, onSubmit, onCancel }: Props) {
       category,
       status,
       imageUrl: imageUrl.trim(),
+      sellerName: sellerName.trim(),
+      contact: contact.trim(),
     })
   }
 
@@ -95,6 +99,26 @@ export function ListingForm({ editing, busy, onSubmit, onCancel }: Props) {
           onChange={(event) => setImageUrl(event.target.value)}
           maxLength={500}
           placeholder="https://example.com/photo.jpg"
+        />
+      </label>
+
+      <label>
+        Seller name <span className="hint">(optional)</span>
+        <input
+          value={sellerName}
+          onChange={(event) => setSellerName(event.target.value)}
+          maxLength={80}
+          placeholder="e.g. Minh"
+        />
+      </label>
+
+      <label>
+        Contact <span className="hint">(optional, email or phone)</span>
+        <input
+          value={contact}
+          onChange={(event) => setContact(event.target.value)}
+          maxLength={120}
+          placeholder="minh@example.com or 090 123 4567"
         />
       </label>
 

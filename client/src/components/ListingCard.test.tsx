@@ -12,6 +12,8 @@ const listing: Listing = {
   category: 'furniture',
   status: 'available',
   imageUrl: null,
+  sellerName: null,
+  contact: null,
   createdAt: '2026-12-01T10:00:00.000Z',
   updatedAt: '2026-12-01T10:00:00.000Z',
 }

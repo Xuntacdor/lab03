@@ -45,6 +45,10 @@ export function listListings(query: ListingQuery = {}): Promise<Listing[]> {
   return request<Listing[]>(`/listings${search ? `?${search}` : ''}`)
 }
 
+export function getListing(id: number): Promise<Listing> {
+  return request<Listing>(`/listings/${id}`)
+}
+
 export function createListing(input: ListingInput): Promise<Listing> {
   return request<Listing>('/listings', {
     method: 'POST',
