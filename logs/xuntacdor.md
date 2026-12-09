@@ -76,5 +76,15 @@
 - **What was wrong / what I changed:** at 375 px the filter selects inherited `flex-basis: 160px` as a *height* once the toolbar stacked, so each control was ~100 px tall. Set `flex: 0 0 auto` on mobile. The header brand also wrapped onto two lines, so the nav is reduced to the CTA and the brand is `nowrap`. I also removed an old E2E listing left in the dev database so the demo starts clean.
 - **What I learned:** a desktop-only flex rule can become a height bug in a column layout; the 375 px screenshot is worth more than a passing test that only checks presence.
 
+## 2026-12-09 – CI failure fix: client tests and `localStorage`
+
+- **Goal:** make `npm test` pass on GitHub Actions after it failed only there (`Cannot read properties of undefined (reading 'clear')` in `favorites.test.ts`).
+- **Key prompt(s):** "The client tests pass locally but fail in CI at `localStorage.clear()`. Find the environment difference and fix the cause, not the test."
+- **What the agent did:** traced it to Vitest's `populateGlobal`, which only copies a jsdom key onto `globalThis` when that key does not already exist. GitHub's `lts/*` runner is now Node 24, where Node defines its own `localStorage` global as `undefined` unless `--localstorage-file` is passed, so jsdom's version was skipped. Added an in-memory `Storage` implementation in `client/src/test/setup.ts`, gave jsdom a real origin in `vitest.config.ts`, hardened `readFavoriteIds`/`writeFavoriteIds` against a missing or throwing storage, and pinned CI to Node 22 for reproducibility.
+- **What I checked:** emulated the runner by pre-defining `localStorage` as `undefined` via `NODE_OPTIONS=--import` — the suite failed before the change and passed after (17/17). Then ran `npm test` (20 server + 17 client), `npm run lint`, `npm run build`, `npm run test:e2e` (5 passed).
+- **What was wrong / what I changed:** my first fix set only the jsdom URL. That is not enough on Node 24 because the built-in global shadows jsdom's, so I added the explicit storage in the setup file. I also added two tests for "storage missing" and "storage that throws" instead of deleting the failing lines, and left every existing assertion intact.
+- **What I learned:** a green local run is not proof; the CI runner's Node version is part of the test environment. When a browser global is missing, fix the environment *and* make the production module tolerate the absence.
+
+
 
 
