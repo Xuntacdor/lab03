@@ -5,13 +5,12 @@
 
 ## Team
 
-| Name | Student ID | Starting role |
-|------|-----------|---------------|
-|      |           | Product/Spec owner |
-|      |           | Tech lead |
-|      |           | QA/Test lead |
-|      |           | Security & DevOps lead |
-|      |           | Reviewer (5th member) |
+| Name              | Student ID | Starting role          |
+| ----------------- | ---------- | ---------------------- |
+| Nguyễn Nhật Quang | DE190163   | Product/Spec owner     |
+|                   |            | Tech lead              |
+|                   |            | QA/Test lead           |
+|                   |            | Security & DevOps lead |
 
 ## 1. Who is the user?
 
