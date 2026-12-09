@@ -49,7 +49,7 @@ test('a visitor opens a listing and sees the seller contact', async ({
   await expect(
     page.getByText('Solid wooden chair, one wobbly leg.'),
   ).toBeVisible()
-  await expect(page.getByText('Linh')).toBeVisible()
+  await expect(page.getByText('Linh', { exact: true })).toBeVisible()
   await expect(
     page.getByRole('link', { name: 'linh@example.com' }),
   ).toHaveAttribute('href', 'mailto:linh@example.com')
