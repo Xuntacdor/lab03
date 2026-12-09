@@ -43,6 +43,12 @@ router.get(
   '/',
   asyncHandler(async (req, res) => {
     const q = typeof req.query.q === 'string' ? req.query.q.trim() : ''
+    if (q.length > 100) {
+      res.status(400).json({
+        error: 'Search query must be 100 characters or fewer',
+      })
+      return
+    }
     const category =
       typeof req.query.category === 'string' ? req.query.category : ''
     const status = typeof req.query.status === 'string' ? req.query.status : ''

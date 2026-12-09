@@ -1,8 +1,9 @@
 import 'dotenv/config'
 import { app } from './app'
+import { assertRequiredEnv, config } from './config'
 
-const port = Number(process.env.PORT ?? 3000)
+assertRequiredEnv()
 
-app.listen(port, () => {
-  console.log(`Campus Cart API listening on http://localhost:${port}`)
+app.listen(config.port, () => {
+  console.log(`Campus Cart API listening on http://localhost:${config.port}`)
 })

@@ -5,12 +5,16 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # Actions are pinned to a full commit SHA to prevent supply-chain attacks.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
@@ -19,5 +23,20 @@ jobs:
       - run: npm run db:deploy
       - run: npm run lint
       - run: npm test
+      - name: Dependency audit (high and above)
+        # Non-blocking for now: the remaining high/critical findings are in
+        # dev-only tooling (vite, vitest, prisma). Tracked in docs/security-report.md.
+        run: npm audit --audit-level=high
+        continue-on-error: true
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Run Semgrep SAST
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet --upgrade pip semgrep
+          .venv/bin/semgrep scan --config auto --error
