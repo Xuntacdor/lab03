@@ -85,3 +85,10 @@ npx prisma migrate dev --name <short-change-name>
 - Optional form fields: an empty string means "not provided"; validate it on the server and store `NULL` in the database.
 - Never read, print or commit `.env` files or secrets. Use `.env.example`.
 - If something is unclear in the PRD, ask instead of guessing.
+
+## Project automations
+
+- `/test-and-fix` (`.claude/commands/test-and-fix.md`): run tests, fix source only, never tests.
+- `code-reviewer` (`.claude/agents/code-reviewer.md`): read-only pre-PR review with no edit tools.
+- Playwright MCP (`.mcp.json`): drive a real browser against `localhost` only.
+- Details and safety notes: `docs/automations.md`.
