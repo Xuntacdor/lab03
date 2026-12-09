@@ -18,17 +18,20 @@ const listing: Listing = {
   updatedAt: '2026-12-01T10:00:00.000Z',
 }
 
-function renderCard(overrides: Partial<Listing> = {}) {
+function renderCard(overrides: Partial<Listing> = {}, saved = false) {
   const onEdit = vi.fn()
   const onDelete = vi.fn()
+  const onToggleSave = vi.fn()
   const result = render(
     <ListingCard
       listing={{ ...listing, ...overrides }}
+      saved={saved}
+      onToggleSave={onToggleSave}
       onEdit={onEdit}
       onDelete={onDelete}
     />,
   )
-  return { ...result, onEdit, onDelete }
+  return { ...result, onEdit, onDelete, onToggleSave }
 }
 
 describe('ListingCard', () => {
@@ -51,6 +54,25 @@ describe('ListingCard', () => {
 
     expect(onEdit).toHaveBeenCalledTimes(1)
     expect(onDelete).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows Save as pressed when the listing is saved', () => {
+    renderCard({}, true)
+
+    expect(screen.getByRole('button', { name: 'Saved' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('calls onToggleSave when Save is pressed', async () => {
+    const { onToggleSave } = renderCard()
+
+    const button = screen.getByRole('button', { name: 'Save' })
+    expect(button).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(button)
+
+    expect(onToggleSave).toHaveBeenCalledTimes(1)
   })
 
   it('renders a photo when imageUrl is set', () => {
