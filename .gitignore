@@ -32,3 +32,6 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Security scan output
+semgrep.txt
