@@ -115,14 +115,27 @@ export function MarketplacePage() {
   }
 
   return (
-    <div className="page">
-      <header className="hero">
-        <p className="eyebrow">Campus Cart</p>
-        <h1>Buy and sell on campus</h1>
+    <main id="main" className="page">
+      <section className="hero" aria-labelledby="hero-heading">
+        <p className="eyebrow">Student marketplace</p>
+        <h1 id="hero-heading">Good second-hand, student prices.</h1>
         <p className="tagline">
-          Textbooks, lamps, fans and furniture from students in your dorm.
+          Books, lamps, fans and furniture from students in your dorm. Meet on
+          campus and pay in person.
         </p>
-      </header>
+        <div className="hero-search">
+          <span className="hero-search-icon" aria-hidden="true">
+            🔍
+          </span>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search books, lamps, fans…"
+            aria-label="Search listings"
+          />
+        </div>
+      </section>
 
       {error && (
         <div className="alert" role="alert">
@@ -138,7 +151,7 @@ export function MarketplacePage() {
       )}
 
       <div className="layout">
-        <section className="panel" aria-labelledby="form-heading">
+        <section className="panel" id="post" aria-labelledby="form-heading">
           <h2 id="form-heading">
             {editing ? 'Edit listing' : 'Post an item'}
           </h2>
@@ -151,18 +164,11 @@ export function MarketplacePage() {
           />
         </section>
 
-        <section aria-labelledby="list-heading">
-          <div className="toolbar">
+        <section className="results" id="listings" aria-labelledby="list-heading">
+          <div className="toolbar" id="filters">
             <h2 id="list-heading" className="visually-hidden">
               Listings
             </h2>
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search title or description"
-              aria-label="Search listings"
-            />
             <select
               value={category}
               onChange={(event) =>
@@ -211,7 +217,7 @@ export function MarketplacePage() {
                 {favoriteIds.length}
               </span>
             </button>
-            <span className="count">
+            <span className="count" aria-live="polite">
               {visible.length} {visible.length === 1 ? 'listing' : 'listings'}
             </span>
           </div>
@@ -245,6 +251,6 @@ export function MarketplacePage() {
           )}
         </section>
       </div>
-    </div>
+    </main>
   )
 }
