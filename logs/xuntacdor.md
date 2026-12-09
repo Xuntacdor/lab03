@@ -112,6 +112,15 @@
 - **What was wrong / what I changed:** Render didn't pick up the CORS env change until a redeploy, so live traffic was missing the `Access-Control-Allow-Origin` header. I triggered a deploy and re-verified. In the incident drill the process stayed alive while the DB was unreachable — liveness 200 vs readiness 503 made the cause obvious in seconds.
 - **What I learned:** splitting liveness and readiness, and returning a request id to the client, turns a scary 500 storm into a five-minute diagnosis.
 
+## 2026-12-09 – Lab 10: runbooks, incident drill, demo day and release
+
+- **Goal:** make the deployed product operable and demoable: a runbook, an incident drill with a written postmortem, a final report, and a tagged release.
+- **Key prompt(s):** "Write a runbook a new teammate could follow to deploy, roll back and handle a DB outage." Then: "Given this local outage (`/health` 503, API 500 + requestId, Prisma init error), write a blameless postmortem with timeline, root cause and prevention."
+- **What the agent did:** wrote `docs/runbook.md` (deploy, env vars, health, CORS, rollback, common failures); ran a real local drill by stopping Postgres (readiness 503, `/api/listings` 500 with a request id, `PrismaClientInitializationError`), recovered, and wrote `docs/postmortem-drill.md`; produced `docs/final-report.md`, an 8-slide `docs/demo-day.pptx`/`.pdf`, production screenshots, and tagged `v1.0`.
+- **What I checked:** `/health` 503 while down and 200 after restart; logs contained the same request id returned to the client; production smoke test + CORS re-verified after each deploy; `npm test` (43), `npm run lint`, `npm run build`.
+- **What was wrong / what I changed:** a fresh `npm audit` surfaced a new **runtime** high (`zod <4.6.6`) *after* the `v1.0` tag, so the earlier "deferred" decision no longer held. I upgraded zod 3.25 → **4.6.7**, migrated the schema error options to the v4 API (`errorMap` → `error`, `required_error`/`invalid_type_error` → `error`), kept every message and test green (43/43), redeployed Render, and tagged `v1.0.1`.
+- **What I learned:** a release is not done at "it deploys" — the runbook and the liveness/readiness split are what make it operable. Advisories also change after you ship, so `npm audit` is a recurring control, not a one-time gate.
+
 ## Final reflection
 
 The biggest change for me was moving from "ask for code" to "own the verification". Early on I trusted the agent's diffs; by Lab 7–9 I was reading every changed line, reproducing with a failing test first, and treating the model's output as a hypothesis. The workflow that worked best was: a tight `CLAUDE.md` + a plan + test-first + a read-only reviewer + CI as the referee. The model is excellent at breadth (edge cases, config interactions, boilerplate) and weak at intent and framework-specific claims, so the human's job is scope, judgement and evidence. I would keep the automations and the security/health checks, and I would add accounts + ownership (the one real access-control gap we deliberately left out of v1) as the next step.
