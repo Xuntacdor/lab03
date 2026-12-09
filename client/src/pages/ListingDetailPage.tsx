@@ -37,7 +37,7 @@ export function ListingDetailPage({ id }: { id: number }) {
 
   if (loading) {
     return (
-      <main className="page">
+      <main id="main" className="page">
         <p className="state">Loading listing…</p>
       </main>
     )
@@ -46,7 +46,7 @@ export function ListingDetailPage({ id }: { id: number }) {
   if (!listing) {
     const notFound = error === 'Listing not found'
     return (
-      <main className="page detail-page">
+      <main id="main" className="page detail-page">
         <a className="back-link" href="/">
           ← Back to marketplace
         </a>
@@ -64,14 +64,18 @@ export function ListingDetailPage({ id }: { id: number }) {
   }
 
   return (
-    <main className="page detail-page">
+    <main id="main" className="page detail-page">
       <a className="back-link" href="/">
         ← Back to marketplace
       </a>
 
       <article className="detail-card">
         {listing.imageUrl ? (
-          <img className="detail-image" src={listing.imageUrl} alt="" />
+          <img
+            className="detail-image"
+            src={listing.imageUrl}
+            alt={listing.title}
+          />
         ) : (
           <div className="detail-image detail-placeholder">No photo</div>
         )}

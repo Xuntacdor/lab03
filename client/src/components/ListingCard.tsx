@@ -1,6 +1,14 @@
 import { useState } from 'react'
 import { formatPrice } from '../lib/format'
-import type { Listing } from '../types'
+import type { Category, Listing } from '../types'
+
+const CATEGORY_EMOJI: Record<Category, string> = {
+  books: '📚',
+  electronics: '🎧',
+  furniture: '🪑',
+  clothing: '🧥',
+  other: '📦',
+}
 
 type Props = {
   listing: Listing
@@ -23,51 +31,68 @@ export function ListingCard({
 
   return (
     <article className="card">
-      {showImage && listing.imageUrl && (
-        <img
-          className="card-image"
-          src={listing.imageUrl}
-          alt=""
-          loading="lazy"
-          onError={() => setFailedUrl(listing.imageUrl)}
-        />
-      )}
+      <div className={`card-media media-${listing.category}`}>
+        {showImage && listing.imageUrl ? (
+          <img
+            className="card-image"
+            src={listing.imageUrl}
+            alt={listing.title}
+            loading="lazy"
+            onError={() => setFailedUrl(listing.imageUrl)}
+          />
+        ) : (
+          <span className="card-emoji" aria-hidden="true">
+            {CATEGORY_EMOJI[listing.category]}
+          </span>
+        )}
 
-      <div className="card-top">
-        <span className="badge">{listing.category}</span>
-        <span className={`status status-${listing.status}`}>
-          {listing.status}
-        </span>
+        <button
+          type="button"
+          className="save-button"
+          aria-pressed={saved}
+          onClick={onToggleSave}
+        >
+          <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
+          {saved ? 'Saved' : 'Save'}
+        </button>
+
+        <span className="badge card-badge">{listing.category}</span>
       </div>
 
-      <button
-        type="button"
-        className="save-button"
-        aria-pressed={saved}
-        onClick={onToggleSave}
-      >
-        <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
-        {saved ? 'Saved' : 'Save'}
-      </button>
+      <div className="card-body">
+        <h3>
+          <a className="card-title-link" href={`/listings/${listing.id}`}>
+            {listing.title}
+          </a>
+        </h3>
+        <p className="price">{formatPrice(listing.price)}</p>
 
-      <h3>
-        <a className="card-title-link" href={`/listings/${listing.id}`}>
-          {listing.title}
-        </a>
-      </h3>
-      <p className="price">{formatPrice(listing.price)}</p>
+        {listing.description && (
+          <p className="description">{listing.description}</p>
+        )}
 
-      {listing.description && (
-        <p className="description">{listing.description}</p>
-      )}
+        <div className="card-seller">
+          {listing.sellerName && (
+            <span className="avatar" aria-hidden="true">
+              {listing.sellerName.charAt(0).toUpperCase()}
+            </span>
+          )}
+          <span className="seller-name">
+            {listing.sellerName ?? 'Campus seller'}
+          </span>
+          <span className={`status status-${listing.status}`}>
+            {listing.status}
+          </span>
+        </div>
 
-      <div className="card-actions">
-        <button type="button" className="secondary" onClick={onEdit}>
-          Edit
-        </button>
-        <button type="button" className="danger" onClick={onDelete}>
-          Delete
-        </button>
+        <div className="card-actions">
+          <button type="button" className="secondary" onClick={onEdit}>
+            Edit
+          </button>
+          <button type="button" className="danger" onClick={onDelete}>
+            Delete
+          </button>
+        </div>
       </div>
     </article>
   )

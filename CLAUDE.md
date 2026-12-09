@@ -71,6 +71,7 @@ npx prisma migrate dev --name <short-change-name>
 - Name files in kebab-case; React components in PascalCase.
 - Price is a whole number of VND (`Int`), never a float.
 - Update `docs/PRD.md` when scope changes; do not invent features that are not in it.
+- Use only the tokens in `client/src/styles/tokens.css` for colours, spacing and radii; no raw hex values in components.
 
 ## Workflow rules for the agent
 

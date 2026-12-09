@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Campus Cart – Option B (sidebar + list rows)</title>
+    <style>
+      :root {
+        --indigo: #4338ca;
+        --indigo-soft: #eef2ff;
+        --ink: #111827;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+        --bg: #f9fafb;
+        --panel: #ffffff;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        line-height: 1.45;
+      }
+      a { color: inherit; text-decoration: none; }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.8rem 2rem;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+      }
+      .brand { font-weight: 800; letter-spacing: -0.01em; }
+      .brand span { color: var(--indigo); }
+      .topbar nav { display: flex; gap: 1.1rem; font-size: 0.86rem; color: var(--muted); }
+      .topbar nav .cta {
+        padding: 0.4rem 0.8rem;
+        border-radius: 8px;
+        background: var(--indigo);
+        color: #fff;
+        font-weight: 700;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 250px minmax(0, 1fr);
+        gap: 1.5rem;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 1.5rem 2rem 3rem;
+      }
+      aside {
+        align-self: start;
+        position: sticky;
+        top: 1rem;
+        padding: 1.1rem;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      aside h2 {
+        margin: 0 0 0.9rem;
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .group { padding: 0.85rem 0; border-top: 1px solid var(--line); }
+      .group:first-of-type { border-top: 0; padding-top: 0; }
+      .group h3 { margin: 0 0 0.5rem; font-size: 0.85rem; }
+      .group label {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.15rem 0;
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+      .group label.on { color: var(--indigo); font-weight: 700; }
+      .price-inputs { display: flex; align-items: center; gap: 0.4rem; }
+      .price-inputs input {
+        width: 100%;
+        padding: 0.4rem 0.5rem;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        font: inherit;
+        font-size: 0.8rem;
+      }
+      .apply {
+        width: 100%;
+        margin-top: 0.75rem;
+        padding: 0.5rem;
+        border: 0;
+        border-radius: 8px;
+        background: var(--indigo);
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+      }
+      .main h1 { margin: 0 0 0.25rem; font-size: 1.45rem; }
+      .main .count { margin: 0 0 1rem; color: var(--muted); font-size: 0.85rem; }
+      .searchbar {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.25rem;
+      }
+      .searchbar input {
+        flex: 1;
+        padding: 0.55rem 0.75rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        font: inherit;
+      }
+      .searchbar select {
+        padding: 0.55rem 0.6rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        font: inherit;
+        font-size: 0.85rem;
+      }
+      .rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+      .row {
+        display: grid;
+        grid-template-columns: 104px minmax(0, 1fr) auto;
+        gap: 1rem;
+        align-items: center;
+        padding: 0.75rem;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      .row.saved { border-color: #c7d2fe; background: #fbfbff; }
+      .thumb {
+        display: grid;
+        place-items: center;
+        width: 104px;
+        height: 78px;
+        border-radius: 8px;
+        font-size: 2rem;
+        background: linear-gradient(135deg, #e0e7ff, #eef2ff);
+      }
+      .row:nth-child(2n) .thumb { background: linear-gradient(135deg, #fef3c7, #fffbeb); }
+      .row:nth-child(3n) .thumb { background: linear-gradient(135deg, #dcfce7, #f0fdf4); }
+      .info h3 { margin: 0; font-size: 0.98rem; }
+      .info .desc {
+        margin: 0.2rem 0 0;
+        color: var(--muted);
+        font-size: 0.82rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 52ch;
+      }
+      .meta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+      .tag {
+        padding: 0.12rem 0.45rem;
+        border-radius: 999px;
+        background: var(--indigo-soft);
+        color: var(--indigo);
+        font-size: 0.68rem;
+        font-weight: 700;
+      }
+      .tag.warn { background: #fef3c7; color: #a15c00; }
+      .tag.muted { background: #f3f4f6; color: var(--muted); }
+      .right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; }
+      .right strong { font-size: 1.05rem; }
+      .right small { color: var(--muted); font-size: 0.72rem; }
+      .save {
+        padding: 0.3rem 0.65rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--panel);
+        color: var(--muted);
+        font: inherit;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+      .row.saved .save { border-color: #c7d2fe; color: var(--indigo); background: var(--indigo-soft); }
+      @media (max-width: 860px) {
+        .layout { grid-template-columns: 1fr; padding: 1rem; }
+        aside { position: static; }
+        .row { grid-template-columns: 76px minmax(0, 1fr); }
+        .thumb { width: 76px; height: 64px; font-size: 1.5rem; }
+        .right { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
+        .topbar { padding: 0.75rem 1rem; }
+        .topbar nav { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#">Campus<span>Cart</span></a>
+      <nav>
+        <a href="#">Mua bán</a>
+        <a href="#">Đã lưu</a>
+        <a href="#">Tin của tôi</a>
+        <a class="cta" href="#">+ Đăng tin</a>
+      </nav>
+    </header>
+
+    <div class="layout">
+      <aside>
+        <h2>Bộ lọc</h2>
+        <div class="group">
+          <h3>Danh mục</h3>
+          <label class="on"><input type="radio" checked /> Tất cả</label>
+          <label><input type="radio" /> Sách</label>
+          <label><input type="radio" /> Điện tử</label>
+          <label><input type="radio" /> Nội thất</label>
+          <label><input type="radio" /> Quần áo</label>
+        </div>
+        <div class="group">
+          <h3>Khoảng giá (₫)</h3>
+          <div class="price-inputs">
+            <input placeholder="0" />
+            <span>–</span>
+            <input placeholder="500.000" />
+          </div>
+        </div>
+        <div class="group">
+          <h3>Tình trạng</h3>
+          <label class="on"><input type="checkbox" checked /> Còn hàng</label>
+          <label><input type="checkbox" /> Đã giữ</label>
+          <label><input type="checkbox" /> Đã bán</label>
+        </div>
+        <button class="apply">Áp dụng bộ lọc</button>
+      </aside>
+
+      <main class="main">
+        <h1>Tin đăng quanh bạn</h1>
+        <p class="count">6 tin · cập nhật 2 phút trước</p>
+
+        <div class="searchbar">
+          <input placeholder="Tìm theo tên món đồ…" />
+          <select>
+            <option>Mới nhất</option>
+            <option>Giá thấp → cao</option>
+            <option>Giá cao → thấp</option>
+          </select>
+        </div>
+
+        <ul class="rows">
+          <li class="row saved">
+            <div class="thumb">📚</div>
+            <div class="info">
+              <h3>Sách Giải tích 1 – bản tiếng Việt</h3>
+              <p class="desc">Sách còn mới, chỉ ghi chú vài trang đầu. Tặng kèm đề cương ôn thi.</p>
+              <div class="meta"><span class="tag">Sách</span><span class="tag warn">Còn hàng</span><span class="tag muted">Minh · KTX B4</span></div>
+            </div>
+            <div class="right"><strong>120.000 ₫</strong><small>2 giờ trước</small><button class="save">♥ Đã lưu</button></div>
+          </li>
+
+          <li class="row">
+            <div class="thumb">💡</div>
+            <div class="info">
+              <h3>Đèn bàn IKEA có kẹp</h3>
+              <p class="desc">Ánh sáng vàng ấm, kẹp bàn chắc chắn. Bóng đèn mới thay tháng trước.</p>
+              <div class="meta"><span class="tag">Nội thất</span><span class="tag warn">Còn hàng</span><span class="tag muted">Linh · KTX A2</span></div>
+            </div>
+            <div class="right"><strong>150.000 ₫</strong><small>hôm qua</small><button class="save">♡ Lưu</button></div>
+          </li>
+
+          <li class="row">
+            <div class="thumb">🪭</div>
+            <div class="info">
+              <h3>Quạt mini để bàn 3 tốc độ</h3>
+              <p class="desc">Chạy êm, pin trụ được khoảng 6 tiếng. Mua cho mùa hè năm ngoái.</p>
+              <div class="meta"><span class="tag">Điện tử</span><span class="tag warn">Đã giữ</span><span class="tag muted">Huy · KTX C1</span></div>
+            </div>
+            <div class="right"><strong>80.000 ₫</strong><small>hôm qua</small><button class="save">♡ Lưu</button></div>
+          </li>
+
+          <li class="row">
+            <div class="thumb">🧥</div>
+            <div class="info">
+              <h3>Áo khoác gió size M</h3>
+              <p class="desc">Mặc 2 lần, màu xanh navy, có mũ. Phù hợp đi học mùa mưa.</p>
+              <div class="meta"><span class="tag">Quần áo</span><span class="tag warn">Còn hàng</span><span class="tag muted">Trang · KTX B1</span></div>
+            </div>
+            <div class="right"><strong>90.000 ₫</strong><small>2 ngày trước</small><button class="save">♡ Lưu</button></div>
+          </li>
+
+          <li class="row">
+            <div class="thumb">🧺</div>
+            <div class="info">
+              <h3>Kệ sách gỗ 3 tầng</h3>
+              <p class="desc">Cao 90 cm, vừa gầm giường KTX. Tháo lắp được, còn đủ ốc.</p>
+              <div class="meta"><span class="tag">Nội thất</span><span class="tag muted">Đã bán</span><span class="tag muted">Dũng · KTX A1</span></div>
+            </div>
+            <div class="right"><strong>250.000 ₫</strong><small>3 ngày trước</small><button class="save">♡ Lưu</button></div>
+          </li>
+
+          <li class="row">
+            <div class="thumb">🎧</div>
+            <div class="info">
+              <h3>Tai nghe chụp tai Bluetooth</h3>
+              <p class="desc">Kết nối ổn, cushion hơi bong một chút. Tặng kèm cáp sạc.</p>
+              <div class="meta"><span class="tag">Điện tử</span><span class="tag warn">Còn hàng</span><span class="tag muted">Phúc · KTX C2</span></div>
+            </div>
+            <div class="right"><strong>200.000 ₫</strong><small>3 ngày trước</small><button class="save">♡ Lưu</button></div>
+          </li>
+        </ul>
+      </main>
+    </div>
+  </body>
+</html>
