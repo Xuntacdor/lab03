@@ -18,6 +18,8 @@ model Listing {
   category    String // books | electronics | furniture | clothing | other
   status      String   @default("available") // available | reserved | sold
   imageUrl    String? // optional external http(s) image link
+  sellerName  String? // optional display name for the seller
+  contact     String? // optional email address or phone number
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
