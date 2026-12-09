@@ -85,6 +85,37 @@
 - **What was wrong / what I changed:** my first fix set only the jsdom URL. That is not enough on Node 24 because the built-in global shadows jsdom's, so I added the explicit storage in the setup file. I also added two tests for "storage missing" and "storage that throws" instead of deleting the failing lines, and left every existing assertion intact.
 - **What I learned:** a green local run is not proof; the CI runner's Node version is part of the test environment. When a browser global is missing, fix the environment *and* make the production module tolerate the absence.
 
+## 2026-12-09 – Lab 7: secure AI code (scan, triage, fix)
+
+- **Goal:** find real vulnerabilities in our own AI-generated code, fix at least three at the root cause, and stop regressions with CI + CLAUDE.md.
+- **Key prompt(s):** "Do a security review of this repository: injection, broken access control, auth/password storage, XSS, secrets in history, CORS, input validation, verbose errors. Give file:line, severity, exploit and fix. Do not change code yet." Then per finding: "Fix the root cause with the smallest change; add a test that would have caught it; explain why it works."
+- **What the agent did:** ran Semgrep (2 findings: mutable GitHub Actions tags) and `npm audit` (11, mostly dev-only), then the AI review surfaced CORS, security headers, unbounded input and error handling. I implemented: a `CORS_ORIGINS` allowlist, `helmet`, a 100 kB body cap with correct 413/400 mapping, a 100-char search cap, and pinned Actions to commit SHAs; added `server/tests/security.test.ts` and a CI `security` job.
+- **What I checked:** verified every AI finding by hand (rejected "SQL injection in Prisma contains" as a false positive), re-ran Semgrep (**2 → 0**), `npm test` (25 → 26 after the health test), `npm run lint`, `npm run build`; confirmed the CI security job passed on `main`.
+- **What was wrong / what I changed:** the lab's `npm audit --audit-level=high` would fail on dev-only toolchain findings and on `zod` (high, but only fixed by a breaking v4 upgrade). I kept zod as a documented, mitigated risk (we cap every input) and made the audit step non-blocking with a written triage table.
+- **What I learned:** scanners catch the easy supply-chain stuff; the model is good at enumerating config interactions but must be verified — the ownership "finding" was really the PRD's documented v1 limitation.
+
+## 2026-12-09 – Lab 8: code review vs AI, and a 5-bug hunt
+
+- **Goal:** compare human and AI review on a real PR with data, and practise systematic debugging.
+- **Key prompt(s):** the lab review prompt on the Session-7 PR (`git diff` + story + "only report issues you are confident about"), then for the bug hunt: "Write a failing test that reproduces this. Do not fix anything yet." followed by "Here is my hypothesis: … check it by reading the code."
+- **What the agent did:** produced 8 AI review comments (6 valid, 2 false positives) versus 7 human comments (all valid); and on the instructor's bug-hunt app it reproduced all 5 seeded bugs with failing tests first, then fixed each at the root cause.
+- **What I checked:** judged every AI comment valid/invalid and severity; on the bug hunt I ran `npm test` before (3 pass, bugs hidden) and after (8/8).
+- **What was wrong / what I changed:** the agent's first guess on the tag-leak bug was "`reset()` doesn't clear tags"; the real cause was `Object.assign(DEFAULT_TASK, …)` sharing one mutable `tags` array. I rejected the first fix and built a fresh object per task.
+- **What I learned:** AI is strong on edge cases and weak on framework-specific claims; a review comment without a reproduction is a hypothesis, not a finding.
+
+## 2026-12-09 – Lab 9: ship it (Supabase + Render + Vercel)
+
+- **Goal:** deploy the real product on free tiers with a managed Postgres, a readiness check and JSON logs, then survive an incident drill.
+- **Key prompt(s):** "Switch Prisma to PostgreSQL using DATABASE_URL, keep an isolated test DB, create a migration, add `/health`, pino request logs and fail-fast config." Then, for the drill: "Here are the logs and `/health` output; list the 3 most likely root causes ranked, with evidence and next checks."
+- **What the agent did:** switched the datasource to PostgreSQL and replaced the SQLite migrations with a Postgres baseline; added `GET /health` (`SELECT 1`), `pino-http` JSON access logs with request ids, `{ error, requestId }` on 500s, a `docker compose` Postgres for local dev/tests, and Render + Vercel config. Supabase is `ap-southeast-1`, so the API runs in Render Singapore.
+- **What I checked:** applied the migration to Supabase (`listing count: 0`), ran `npm test` on an isolated `test` schema (26 server + 17 client), `npm run lint`, `npm run build`; verified `/health` → `{"status":"ok","db":"ok"}`, CORS for the Vercel origin, and a Playwright smoke test of the **production** URL (3 cards, detail page, direct reload, no console errors).
+- **What was wrong / what I changed:** Render didn't pick up the CORS env change until a redeploy, so live traffic was missing the `Access-Control-Allow-Origin` header. I triggered a deploy and re-verified. In the incident drill the process stayed alive while the DB was unreachable — liveness 200 vs readiness 503 made the cause obvious in seconds.
+- **What I learned:** splitting liveness and readiness, and returning a request id to the client, turns a scary 500 storm into a five-minute diagnosis.
+
+## Final reflection
+
+The biggest change for me was moving from "ask for code" to "own the verification". Early on I trusted the agent's diffs; by Lab 7–9 I was reading every changed line, reproducing with a failing test first, and treating the model's output as a hypothesis. The workflow that worked best was: a tight `CLAUDE.md` + a plan + test-first + a read-only reviewer + CI as the referee. The model is excellent at breadth (edge cases, config interactions, boilerplate) and weak at intent and framework-specific claims, so the human's job is scope, judgement and evidence. I would keep the automations and the security/health checks, and I would add accounts + ownership (the one real access-control gap we deliberately left out of v1) as the next step.
+
 
 
 

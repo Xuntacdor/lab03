@@ -35,3 +35,6 @@ Thumbs.db
 
 # Security scan output
 semgrep.txt
+
+# Vercel
+.vercel
