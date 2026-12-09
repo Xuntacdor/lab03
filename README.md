@@ -4,7 +4,19 @@ A small marketplace where dorm students buy and sell second-hand items: textbook
 lamps, fans, furniture. Post a listing with a title, price, category and status; browse,
 search and filter everything in one list.
 
-Built for **ORT101 AI – Course 4, Sessions 2–6 (M1 → M2)** with React + Express + Prisma.
+Built for **ORT101 AI – Course 4, Sessions 2–10 (M1 → M4)** with React + Express + Prisma.
+
+## Live demo
+
+| | URL |
+|---|---|
+| Frontend | https://campus-cart-sand.vercel.app |
+| Backend API | https://campus-cart-api.onrender.com |
+| Health check | https://campus-cart-api.onrender.com/health |
+| Database | Supabase PostgreSQL (`ap-southeast-1`) |
+
+> Free tiers sleep when idle: the first request can take 30–60 s. Open the app a few
+> minutes before a demo. Deploy/operate details: `docs/runbook.md`.
 
 ## Team roles (rotated after Session 6)
 
@@ -32,7 +44,7 @@ Built for **ORT101 AI – Course 4, Sessions 2–6 (M1 → M2)** with React + Ex
 |-------|--------|
 | Frontend | React 18 + Vite + TypeScript (`client/`) |
 | Backend | Node.js + Express + TypeScript (`server/`) |
-| Database | Prisma ORM + SQLite (`server/prisma/`) |
+| Database | Prisma ORM + PostgreSQL (Supabase in production, docker locally) (`server/prisma/`) |
 | Validation | zod |
 | Tests | Vitest + Supertest + Testing Library + Playwright |
 | Repo | npm workspaces (`client`, `server`) |
@@ -48,10 +60,12 @@ Built for **ORT101 AI – Course 4, Sessions 2–6 (M1 → M2)** with React + Ex
 From the repository root:
 
 ```bash
+docker compose up -d db
 npm install
 ```
 
-Create the local environment file (never commit it):
+`docker compose` starts a local PostgreSQL 16 on `localhost:5433`. Create the local
+environment file (never commit it):
 
 ```bash
 # Windows (PowerShell or cmd)
@@ -61,7 +75,7 @@ copy .env.example server\.env
 cp .env.example server/.env
 ```
 
-Create the SQLite database and apply the committed migration:
+Create the database schema and apply the committed migrations:
 
 ```bash
 npm run db:deploy
@@ -122,7 +136,8 @@ extra configuration.
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/api/health` | health check |
+| GET | `/health` | readiness check (runs a DB query; 503 if the DB is down) |
+| GET | `/api/health` | liveness check |
 | GET | `/api/listings?q=&category=&status=&sort=` | list listings; `sort` is `newest` (default), `price-asc` or `price-desc` |
 | GET | `/api/listings/:id` | one listing |
 | POST | `/api/listings` | create a listing |
@@ -151,23 +166,38 @@ npx prisma migrate dev --name add-something
 Commit the new folder under `server/prisma/migrations/` so teammates can run
 `npm run db:deploy`.
 
-To reset local data, delete `server/prisma/dev.db` and run `npm run db:deploy` again.
+To reset local data, stop the app, run `docker compose down -v` (drops the volume) then
+`docker compose up -d db && npm run db:deploy` again.
+
+## Deployment
+
+Production uses free tiers only:
+
+- **Frontend → Vercel** (static Vite build). `vercel.json` sets the build command, the
+  `client/dist` output directory and the SPA rewrite.
+- **Backend → Render** web service (`render.yaml` blueprint): build runs
+  `prisma migrate deploy`, start runs `npm run start -w server`, health check `/health`.
+- **Database → Supabase PostgreSQL** (Session pooler connection string).
+
+Full deploy, rollback and incident steps are in `docs/runbook.md`.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---------|-----|
 | `Environment variable not found: DATABASE_URL` | Copy `.env.example` to `server/.env` |
+| `P1001: Can't reach database server` | Start the DB with `docker compose up -d db`; in production use the Supabase **pooler** URI, not the direct host |
 | `Port 3000 already in use` | Stop the other process, or set `PORT` in `server/.env` |
 | `Port 5173 already in use` | Vite offers the next port; use the URL it prints |
 | Prisma client errors after a schema change | `cd server && npx prisma generate` |
-| Tests fail because a table is missing | Run `npm run db:deploy` first; `npm test` resets `test.db` itself |
+| Tests fail because a table is missing | Run `npm run db:deploy` first; `npm test` recreates the `test` schema itself |
 | Client tests fail with `Cannot read properties of undefined (reading 'clear')` | Node 24+ defines an empty `localStorage` global that hides jsdom's; `client/src/test/setup.ts` installs an in-memory one — do not remove it |
+| Browser CORS error in production | Add the frontend URL to `CORS_ORIGINS` on Render and redeploy |
 | Friend cannot run the app | Follow this README word for word and fix the step that fails |
 
 ## Notes for the team
 
 - `server/.env` is gitignored; only `.env.example` is committed.
-- The API tests run against a throwaway `server/prisma/test.db` that is reset before every
-  run, so they never touch `dev.db`. Playwright E2E starts both dev servers automatically.
+- The API tests run against an isolated PostgreSQL `test` schema that is reset before every
+  run, so they never touch the `public` data. Playwright E2E starts both dev servers automatically.
 - Accounts, file uploads and ownership checks are still out of scope (see `docs/PRD.md` §7).
