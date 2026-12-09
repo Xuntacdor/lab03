@@ -58,4 +58,23 @@
 - **What was wrong / what I changed:** the first version kept ids of deleted listings, so the Saved counter could be larger than the list. I remove the id inside `handleDelete`. The reviewer-style pass also caught that storage writes should be best-effort and deduplicated, so `writeFavoriteIds` wraps `setItem` in try/catch and stores a `Set`.
 - **What I learned:** browser-only state needs the same validation as server input — `JSON.parse` on user-editable storage is untrusted input.
 
+## 2026-12-09 – Lab 6: two UI options, integration, MVP checkpoint
+
+### Part A – Two UI options
+- **Goal:** explore two clearly different marketplace layouts before changing React, then pick one against the PRD rather than taste.
+- **Key prompt(s):** "Design the marketplace screen for Campus Cart for dorm students. Users need search, filters and save. Show title, VND price, category, status, seller, short description. Friendly, mobile-first, one teal accent, Vietnamese sample data. Two clearly different options."
+- **What the agent did:** built `design/option-a.html` (hero + card grid, save on the photo) and `design/option-b.html` (filter sidebar + dense list rows), then screenshotted both with Playwright into `design/screenshots/`.
+- **What I checked:** opened both screenshots at desktop and 375 px; compared them with the PRD's main flow (browse cards → open one → contact the seller).
+- **What was wrong / what I changed:** Option B's sidebar duplicated the toolbar we already have and pushed the grid off a phone screen. Chose A and kept B's seller line under each title. Recorded the vote in `design/README.md`.
+- **What I learned:** "looks cooler" is not a criterion; the option that keeps the PRD flow visible on a phone wins.
+
+### Part B/C – Integration, tokens, responsive and a11y
+- **Goal:** apply Option A with the real API, add a small design system, and prove the result works at 375 px and with a keyboard.
+- **Key prompt(s):** "Integrate the chosen option into the existing components, replace mock data with the real API, keep state/routing, add `styles/tokens.css` and audit accessibility. Do not change server code."
+- **What the agent did:** added `client/src/styles/tokens.css`, a `SiteHeader`, restyled the hero/toolbar/cards/detail page, moved all colours and spacing to tokens, and added `e2e/a11y.spec.ts` (axe WCAG AA + 375 px overflow test).
+- **What I checked:** `npm test` (20 server + 15 client), `npm run test:e2e` (5 passed, including the two unchanged Lab 4 flows), `npm run lint`, `npm run build`; viewed desktop and 375 px screenshots; tabbed through the header, form, filters and cards.
+- **What was wrong / what I changed:** at 375 px the filter selects inherited `flex-basis: 160px` as a *height* once the toolbar stacked, so each control was ~100 px tall. Set `flex: 0 0 auto` on mobile. The header brand also wrapped onto two lines, so the nav is reduced to the CTA and the brand is `nowrap`. I also removed an old E2E listing left in the dev database so the demo starts clean.
+- **What I learned:** a desktop-only flex rule can become a height bug in a column layout; the 375 px screenshot is worth more than a passing test that only checks presence.
+
+
 

@@ -4,7 +4,27 @@ A small marketplace where dorm students buy and sell second-hand items: textbook
 lamps, fans, furniture. Post a listing with a title, price, category and status; browse,
 search and filter everything in one list.
 
-Built for **ORT101 AI – Course 4, Session 2 (M1)** with React + Express + Prisma.
+Built for **ORT101 AI – Course 4, Sessions 2–6 (M1 → M2)** with React + Express + Prisma.
+
+## Team roles (rotated after Session 6)
+
+> Replace `Teammate A–D` with the real names before submitting. Every role except
+> DevOps rotates so each member owns a different responsibility in the MVP.
+
+| Role | Sessions 3–5 | From Session 6 |
+|------|--------------|----------------|
+| Product owner (PRD, backlog, MVP feedback) | Xuntacdor | Teammate A |
+| QA / test lead (test-first, CI, E2E) | Teammate A | Xuntacdor |
+| Frontend lead (UI, design tokens, a11y) | Teammate B | Teammate C |
+| Backend lead (API, Prisma, validation) | Teammate C | Teammate B |
+| DevOps / release (branches, migrations, deploy) | Teammate D | Teammate D |
+
+## Design system
+
+- UI exploration and the chosen option: `design/README.md` (screenshots in `design/screenshots/`).
+- Colours, spacing, radii and type scale live in `client/src/styles/tokens.css`.
+  Do not add raw hex values to components.
+- Accessibility and responsive results: `docs/a11y-audit.md`.
 
 ## Stack
 
@@ -14,7 +34,7 @@ Built for **ORT101 AI – Course 4, Session 2 (M1)** with React + Express + Pris
 | Backend | Node.js + Express + TypeScript (`server/`) |
 | Database | Prisma ORM + SQLite (`server/prisma/`) |
 | Validation | zod |
-| Tests | Vitest + Supertest |
+| Tests | Vitest + Supertest + Testing Library + Playwright |
 | Repo | npm workspaces (`client`, `server`) |
 
 ## Prerequisites
