@@ -21,3 +21,22 @@
 - **What I checked:** read every changed line; ran `npm test` (9 passed on this branch, 13 once US-06 is merged), `npm run lint`, `npm run build`; tried every combination of search, category, status and sort in the running app; checked the empty-state text.
 - **What was wrong / what I changed:** the first plan sorted in the browser only. I moved the status filter and sort to the API so the database does the work and the behaviour is covered by tests; I also made an invalid sort return a 400 instead of being silently ignored.
 - **What I learned:** when a list can grow, filter and sort on the server and keep the client as a thin renderer.
+
+## 2026-12-09 – Lab 4: test setup and US-09 (listing detail) built test-first
+
+### Test setup (`chore/test-setup`)
+- **Goal:** run API, client and E2E tests with one command, on an isolated database, and in CI.
+- **Key prompt(s):** "Set up testing following CLAUDE.md: Vitest + Supertest for the server using a separate SQLite test DB, Vitest + Testing Library for the client, Playwright in /e2e starting both dev servers. Show me the plan first."
+- **What the agent did:** exported the Express app without `listen`, added `cross-env DATABASE_URL=file:./test.db` with a reset before tests, added client Vitest/jsdom setup, Playwright config with two `webServer` entries, root scripts, and a CI workflow that copies `.env.example`, deploys migrations, lints, tests and runs Playwright.
+- **What I checked:** ran `npm test` (13 server + 4 client), `npm run test:e2e`, `npm run lint` and `npm run build`; then confirmed the same steps in `.github/workflows/ci.yml`.
+- **What was wrong / what I changed:** the first E2E run timed out on `getByLabel('Category')`. The category and status selects are wrapped in a `<label>`, so Playwright's label text included every `<option>`. I gave both selects explicit `aria-label`s (which also improves screen-reader output) instead of switching to CSS selectors.
+- **What I learned:** E2E locators check accessibility too; a locator failure can reveal a real accessibility gap.
+
+### US-09 – Listing detail page and seller contact (test-first)
+- **Goal:** open one listing from its title and see the photo, full description, price, status and seller contact.
+- **Key prompt(s):** "Write the US-09 acceptance tests first and commit them failing. Cover the API detail endpoint, the email/phone contact links, the empty-photo/contact fallbacks and the unknown id. Do not implement anything yet."
+- **What the agent did:** added `sellerName`/`contact` to the model and zod schema, the detail endpoint behaviour, a `ListingDetailPage`, contact links (`mailto:`/`tel:`) and the new E2E flow.
+- **What I checked:** confirmed the red commit (`5e8a04b`) failed for the right reasons (5 API failures, client module missing); then after implementation ran `npm test` (20 server + 9 client), `npm run test:e2e` (2 passed), `npm run lint`, `npm run build`; opened a listing with an email, a phone and no contact.
+- **What was wrong / what I changed:** the E2E `getByText('Linh')` matched both the seller name and `linh@example.com`, so I made it exact. I also found a weak existing assertion, `expect(created.body.id).toEqual(expect.any(Number))` — it passes for `NaN`, `Infinity` or a negative id — and replaced it with an integer + positive check plus a `toMatchObject` on the persisted fields.
+- **What I learned:** a test that only checks a type can hide a broken id; assert the actual contract (positive integer, persisted fields).
+

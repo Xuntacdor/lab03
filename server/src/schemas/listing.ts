@@ -37,6 +37,31 @@ const imageUrlSchema = z
   .optional()
   .default('')
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function isPhoneNumber(value: string): boolean {
+  if (!/^\+?[\d\s().-]+$/.test(value)) return false
+  return (value.match(/\d/g) ?? []).length >= 8
+}
+
+const sellerNameSchema = z
+  .string()
+  .trim()
+  .max(80, { message: 'Seller name must be 80 characters or fewer' })
+  .optional()
+  .default('')
+
+const contactSchema = z
+  .string()
+  .trim()
+  .max(120, { message: 'Contact must be 120 characters or fewer' })
+  .refine(
+    (value) => value === '' || EMAIL.test(value) || isPhoneNumber(value),
+    { message: 'Contact must be an email address or a phone number' },
+  )
+  .optional()
+  .default('')
+
 export const createListingSchema = z.object({
   title: z
     .string({ required_error: 'Title is required' })
@@ -56,6 +81,8 @@ export const createListingSchema = z.object({
   category: categorySchema,
   status: statusSchema.default('available'),
   imageUrl: imageUrlSchema,
+  sellerName: sellerNameSchema,
+  contact: contactSchema,
 })
 
 export const updateListingSchema = createListingSchema

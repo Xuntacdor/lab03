@@ -36,8 +36,15 @@ describe('Campus Cart API', () => {
     })
 
     expect(created.status).toBe(201)
-    expect(created.body.id).toEqual(expect.any(Number))
-    expect(created.body.status).toBe('available')
+    expect(Number.isInteger(created.body.id)).toBe(true)
+    expect(created.body.id).toBeGreaterThan(0)
+    expect(created.body).toMatchObject({
+      title: 'Test listing',
+      description: 'Created by the API test',
+      price: 50_000,
+      category: 'books',
+      status: 'available',
+    })
 
     const id = created.body.id as number
 

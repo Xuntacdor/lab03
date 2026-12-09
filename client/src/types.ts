@@ -20,6 +20,8 @@ export type Listing = {
   category: Category
   status: Status
   imageUrl: string | null
+  sellerName: string | null
+  contact: string | null
   createdAt: string
   updatedAt: string
 }
@@ -31,4 +33,6 @@ export type ListingInput = {
   category: Category
   status: Status
   imageUrl: string
+  sellerName: string
+  contact: string
 }

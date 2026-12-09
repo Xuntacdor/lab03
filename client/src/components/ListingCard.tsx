@@ -1,11 +1,6 @@
 import { useState } from 'react'
+import { formatPrice } from '../lib/format'
 import type { Listing } from '../types'
-
-const vnd = new Intl.NumberFormat('vi-VN', {
-  style: 'currency',
-  currency: 'VND',
-  maximumFractionDigits: 0,
-})
 
 type Props = {
   listing: Listing
@@ -37,8 +32,12 @@ export function ListingCard({ listing, onEdit, onDelete }: Props) {
         </span>
       </div>
 
-      <h3>{listing.title}</h3>
-      <p className="price">{vnd.format(listing.price)}</p>
+      <h3>
+        <a className="card-title-link" href={`/listings/${listing.id}`}>
+          {listing.title}
+        </a>
+      </h3>
+      <p className="price">{formatPrice(listing.price)}</p>
 
       {listing.description && (
         <p className="description">{listing.description}</p>

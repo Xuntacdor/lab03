@@ -121,7 +121,12 @@ router.post(
     }
 
     const listing = await prisma.listing.create({
-      data: { ...parsed.data, imageUrl: parsed.data.imageUrl || null },
+      data: {
+        ...parsed.data,
+        imageUrl: parsed.data.imageUrl || null,
+        sellerName: parsed.data.sellerName || null,
+        contact: parsed.data.contact || null,
+      },
     })
     res.status(201).json(listing)
   }),
@@ -146,6 +151,8 @@ router.put(
     try {
       const data: Prisma.ListingUpdateInput = { ...parsed.data }
       if (data.imageUrl === '') data.imageUrl = null
+      if (data.sellerName === '') data.sellerName = null
+      if (data.contact === '') data.contact = null
 
       const listing = await prisma.listing.update({
         where: { id },
