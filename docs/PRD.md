@@ -98,11 +98,27 @@ Acceptance criteria (Given / When / Then):
 - **Given** search, category, status and sort are set together, **when** the list renders, **then** all four are applied and the count matches the visible cards.
 - **Given** no listing matches the current filters, **then** I see the empty-state message instead of a blank list.
 
+### US-09 (Must) – View a listing's full details and seller contact
+
+**As a** visitor, **I want** to open one listing and see its photo, full description and how to contact the seller,
+**so that** I can decide whether to buy it without asking for details first.
+
+Acceptance criteria (Given / When / Then):
+- **Given** a listing in the grid, **when** I select its title, **then** I land on `/listings/:id` and see its photo, full description, price, category and status.
+- **Given** a listing with a seller name and an email contact, **when** I open it, **then** I see the seller name and an email link using `mailto:`.
+- **Given** a listing with a phone contact, **when** I open it, **then** the phone number is a `tel:` link.
+- **Given** a listing without a photo or contact details, **when** I open it, **then** the page still renders with "No photo" and "Contact not provided" instead of breaking.
+- **Given** an id that does not exist, **when** I open it, **then** I see "Listing not found" and a link back to the marketplace.
+
+API behaviour:
+- `GET /api/listings/:id` returns the full listing, `404` for an unknown id and `400` for a non-numeric id.
+- `sellerName` (80 chars) and `contact` (120 chars, email or phone) are optional; an empty field is stored as `NULL`.
+
 ## 4. Data model (first version)
 
 | Entity | Key fields | Relations |
 |--------|-----------|-----------|
-| Listing | id, title, description, price (VND, integer), category, status, imageUrl (optional external URL), createdAt, updatedAt | none in v1 |
+| Listing | id, title, description, price (VND, integer), category, status, imageUrl (optional external URL), sellerName (optional), contact (optional email or phone), createdAt, updatedAt | none in v1 |
 | User (future) | id, email, passwordHash, name, createdAt | 1–n Listing |
 
 `category` is one of: books, electronics, furniture, clothing, other.
@@ -111,6 +127,7 @@ Acceptance criteria (Given / When / Then):
 ## 5. Main screens / flow
 
 1. **Home** – header, search box, category and status filters, sort control, create/edit form, listing grid.
+2. **Detail** – open one listing from its title: photo, full description, price, category, status, seller name and contact link.
 2. **Create** – fill the left-hand form, submit, the new card appears at the top.
 3. **Edit** – click Edit on a card, the form is prefilled, save or cancel.
 4. **Delete** – click Delete, confirm in the browser dialog, the card disappears.
