@@ -32,4 +32,23 @@ describe('favorites storage', () => {
 
     expect(JSON.parse(localStorage.getItem(KEY) ?? '[]')).toEqual([1, 2])
   })
+
+  it('does nothing when storage is unavailable', () => {
+    expect(readFavoriteIds(null)).toEqual([])
+    expect(() => writeFavoriteIds([1], null)).not.toThrow()
+  })
+
+  it('survives a storage that throws on every access', () => {
+    const broken = {
+      getItem: () => {
+        throw new Error('storage blocked')
+      },
+      setItem: () => {
+        throw new Error('quota exceeded')
+      },
+    }
+
+    expect(readFavoriteIds(broken)).toEqual([])
+    expect(() => writeFavoriteIds([1], broken)).not.toThrow()
+  })
 })
