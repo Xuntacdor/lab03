@@ -3,6 +3,7 @@ services:
     name: campus-cart-api
     runtime: node
     plan: free
+    region: singapore
     buildCommand: >-
       npm ci --include=dev &&
       npx prisma generate --schema server/prisma/schema.prisma &&
