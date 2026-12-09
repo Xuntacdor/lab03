@@ -115,6 +115,7 @@ export function ListingForm({ editing, busy, onSubmit, onCancel }: Props) {
         <label>
           Category
           <select
+            aria-label="Category"
             value={category}
             onChange={(event) => setCategory(event.target.value as Category)}
           >
@@ -130,6 +131,7 @@ export function ListingForm({ editing, busy, onSubmit, onCancel }: Props) {
       <label>
         Status
         <select
+          aria-label="Status"
           value={status}
           onChange={(event) => setStatus(event.target.value as Status)}
         >
