@@ -10,7 +10,7 @@
 | Nguyễn Nhật Quang | DE190163   | Product/Spec owner     |
 | Châu Anh Đức      |            | Tech lead              |
 | Phạm Tấn Hải      |            | QA/Test lead           |
-| Nguyễn Thanh Quân |            | Security & DevOps lead |
+| Nguyễn Thanh Quân | DE190438   | Security & DevOps lead |
 
 ## 1. Who is the user?
 
