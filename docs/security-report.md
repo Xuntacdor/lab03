@@ -156,9 +156,15 @@ For each finding give: file:line, severity, how an attacker would exploit it, an
 
 | Package | Severity | Runtime? | Decision |
 |---------|----------|----------|----------|
-| `zod` (<4.6.6) | high | **yes** | **Mitigated, deferred.** Advisory = memory exhaustion validating oversized constrained collections. We do not use constrained-collection schemas and we now cap the body (100 kB), search (100 chars) and every field (title 100, description 1000, …). The only fix is a **breaking** zod 4 major upgrade; deferred and tracked. |
+| `zod` (<4.6.6) | high | **yes** | **Fixed.** Advisory = memory exhaustion validating oversized constrained collections. Upgraded `zod` 3.25 → **4.6.7** and adapted the schema options (`errorMap` → `error`, `required_error`/`invalid_type_error` → `error`). All 43 tests, lint and build pass. |
 | `vite`, `esbuild`, `vite-node`, `@vitest/mocker`, `vitest`, `tinypool` | critical/high | no (dev) | Dev-only, not shipped to production. Revisit when upgrading the toolchain. |
 | `@prisma/config`, `prisma`, `effect`, `deepmerge-ts` | high | no (dev/CLI) | Dev/CLI only. No production impact. |
+
+**Re-scan after the zod upgrade (2026-12-09):** 11 → **10** findings
+(2 critical, 5 high, 3 moderate), and **no runtime-dependency finding remains** —
+all remaining advisories are in the dev/test toolchain (`vite`, `vite-node`,
+`esbuild`, `vitest`, `tinypool`) or the Prisma CLI, none of which ship in the
+production bundle or API image.
 
 ## 5. Prevention
 
