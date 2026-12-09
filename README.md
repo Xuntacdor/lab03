@@ -162,6 +162,7 @@ To reset local data, delete `server/prisma/dev.db` and run `npm run db:deploy` a
 | `Port 5173 already in use` | Vite offers the next port; use the URL it prints |
 | Prisma client errors after a schema change | `cd server && npx prisma generate` |
 | Tests fail because a table is missing | Run `npm run db:deploy` first; `npm test` resets `test.db` itself |
+| Client tests fail with `Cannot read properties of undefined (reading 'clear')` | Node 24+ defines an empty `localStorage` global that hides jsdom's; `client/src/test/setup.ts` installs an in-memory one — do not remove it |
 | Friend cannot run the app | Follow this README word for word and fix the step that fails |
 
 ## Notes for the team
