@@ -3,9 +3,23 @@ import { Router } from 'express'
 import type { ZodError } from 'zod'
 import { asyncHandler } from '../lib/async-handler'
 import { prisma } from '../lib/prisma'
-import { createListingSchema, updateListingSchema } from '../schemas/listing'
+import {
+  CATEGORIES,
+  STATUSES,
+  createListingSchema,
+  updateListingSchema,
+} from '../schemas/listing'
 
 const router = Router()
+
+const SORTS = ['newest', 'price-asc', 'price-desc'] as const
+
+function isOneOf<T extends string>(
+  values: readonly T[],
+  value: string,
+): value is T {
+  return (values as readonly string[]).includes(value)
+}
 
 function firstIssue(error: ZodError): string {
   return error.issues[0]?.message ?? 'Invalid request body'
@@ -24,7 +38,7 @@ function isNotFound(error: unknown): boolean {
   )
 }
 
-// GET /api/listings?q=&category=&status=
+// GET /api/listings?q=&category=&status=&sort=
 router.get(
   '/',
   asyncHandler(async (req, res) => {
@@ -32,6 +46,27 @@ router.get(
     const category =
       typeof req.query.category === 'string' ? req.query.category : ''
     const status = typeof req.query.status === 'string' ? req.query.status : ''
+    const sortParam =
+      typeof req.query.sort === 'string' ? req.query.sort : 'newest'
+
+    if (category && !isOneOf(CATEGORIES, category)) {
+      res.status(400).json({
+        error: `Category must be one of: ${CATEGORIES.join(', ')}`,
+      })
+      return
+    }
+    if (status && !isOneOf(STATUSES, status)) {
+      res.status(400).json({
+        error: `Status must be one of: ${STATUSES.join(', ')}`,
+      })
+      return
+    }
+    if (!isOneOf(SORTS, sortParam)) {
+      res.status(400).json({
+        error: `Sort must be one of: ${SORTS.join(', ')}`,
+      })
+      return
+    }
 
     const where: Prisma.ListingWhereInput = {}
     if (q) {
@@ -43,10 +78,14 @@ router.get(
     if (category) where.category = category
     if (status) where.status = status
 
-    const listings = await prisma.listing.findMany({
-      where,
-      orderBy: { createdAt: 'desc' },
-    })
+    const orderBy: Prisma.ListingOrderByWithRelationInput[] =
+      sortParam === 'price-asc'
+        ? [{ price: 'asc' }, { createdAt: 'desc' }]
+        : sortParam === 'price-desc'
+          ? [{ price: 'desc' }, { createdAt: 'desc' }]
+          : [{ createdAt: 'desc' }]
+
+    const listings = await prisma.listing.findMany({ where, orderBy })
     res.json(listings)
   }),
 )

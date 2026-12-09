@@ -214,11 +214,23 @@ button.danger:hover:not(:disabled) {
 }
 
 .toolbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 180px auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
   margin-bottom: 1rem;
+}
+
+.toolbar input {
+  flex: 1 1 220px;
+}
+
+.toolbar select {
+  flex: 0 1 160px;
+}
+
+.toolbar .count {
+  margin-left: auto;
 }
 
 .toolbar input,
@@ -352,7 +364,12 @@ button.danger:hover:not(:disabled) {
   }
 
   .toolbar {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .toolbar .count {
+    margin-left: 0;
   }
 }
 

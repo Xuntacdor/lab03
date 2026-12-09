@@ -86,6 +86,18 @@ Acceptance criteria (Given / When / Then):
 
 **As a** buyer, **I want** to contact the seller about a reserved item. Deferred.
 
+### US-08 (Must) – Filter by status and sort listings
+
+**As a** visitor, **I want** to hide sold items and sort by price or recency,
+**so that** I can find a good deal quickly instead of scanning everything.
+
+Acceptance criteria (Given / When / Then):
+- **Given** listings in every status, **when** I choose "Available" in the status filter, **then** only available listings are shown.
+- **Given** listings at different prices, **when** I choose "Price: low to high", **then** the cheapest listing is first and ties are newest first.
+- **Given** the "Newest first" sort, **when** the list loads, **then** the most recently created listing is first.
+- **Given** search, category, status and sort are set together, **when** the list renders, **then** all four are applied and the count matches the visible cards.
+- **Given** no listing matches the current filters, **then** I see the empty-state message instead of a blank list.
+
 ## 4. Data model (first version)
 
 | Entity | Key fields | Relations |
@@ -98,7 +110,7 @@ Acceptance criteria (Given / When / Then):
 
 ## 5. Main screens / flow
 
-1. **Home** – header, search box, category filter, create/edit form, listing grid.
+1. **Home** – header, search box, category and status filters, sort control, create/edit form, listing grid.
 2. **Create** – fill the left-hand form, submit, the new card appears at the top.
 3. **Edit** – click Edit on a card, the form is prefilled, save or cancel.
 4. **Delete** – click Delete, confirm in the browser dialog, the card disappears.
